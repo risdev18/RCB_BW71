@@ -440,6 +440,79 @@ export default function App() {
                       </div>
                     </section>
                   </div>
+
+                  {/* Transparent Priority Ranking Matrix (0-100 Score) */}
+                  <section className="panel" aria-label="Priority Ranking Matrix">
+                    <div className="panel-head" style={{ flexWrap: 'wrap', gap: 8 }}>
+                      <div>
+                        <h3>Priority Ranking Matrix (0–100 Transparent Score)</h3>
+                        <div style={{ fontSize: 12, color: '#4B5D52' }}>
+                          Formula: Urgency (45) + Population (35) + Resource Shortage (20)
+                        </div>
+                      </div>
+                      <span className="pill warning">TRANSPARENT SCORING</span>
+                    </div>
+                    <div className="panel-body" style={{ padding: 0, overflowX: 'auto' }}>
+                      <table className="sector-table">
+                        <thead>
+                          <tr>
+                            <th>Rank</th>
+                            <th>Village</th>
+                            <th>Severity</th>
+                            <th>People</th>
+                            <th>Breakdown (Urg / Pop / Short)</th>
+                            <th>Score</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {[...cc.sectors]
+                            .map((s) => {
+                              const urgPts = s.status === 'critical' ? 45 : s.status === 'elevated' ? 28 : 12;
+                              const popPts = Math.min(35, Math.round((s.population / 18200) * 35));
+                              const medRatio = 1 - Math.min(1, s.current_levels.medical / Math.max(1, s.target_levels.medical));
+                              const watRatio = 1 - Math.min(1, s.current_levels.water / Math.max(1, s.target_levels.water));
+                              const pwrRatio = 1 - Math.min(1, s.current_levels.power / Math.max(1, s.target_levels.power));
+                              const shortPts = Math.round(((medRatio + watRatio + pwrRatio) / 3) * 20);
+                              const total = urgPts + popPts + shortPts;
+                              return { s, urgPts, popPts, shortPts, total };
+                            })
+                            .sort((a, b) => b.total - a.total)
+                            .map(({ s, urgPts, popPts, shortPts, total }, idx) => (
+                              <tr
+                                key={s.id}
+                                onClick={() => cc.setSelectedSectorId(s.id)}
+                                style={{
+                                  cursor: 'pointer',
+                                  background: s.id === cc.selectedSectorId ? '#EFF6FF' : undefined,
+                                }}
+                              >
+                                <td className="mono" style={{ fontWeight: 700 }}>#{idx + 1}</td>
+                                <td style={{ fontWeight: 600, color: '#112D1E' }}>{s.name}</td>
+                                <td>
+                                  <span className={`pill ${s.status === 'critical' ? 'critical' : s.status === 'elevated' ? 'warning' : 'normal'}`}>
+                                    {s.status === 'critical' ? 'URGENT' : s.status === 'elevated' ? 'SOON' : 'SAFE'}
+                                  </span>
+                                </td>
+                                <td className="mono">{s.population.toLocaleString()}</td>
+                                <td className="mono" style={{ fontSize: 12 }}>
+                                  {urgPts} / {popPts} / {shortPts}
+                                </td>
+                                <td style={{ minWidth: 140 }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                    <div style={{ flex: 1, height: 7, borderRadius: 999, background: '#E2E8F0', overflow: 'hidden', display: 'flex' }}>
+                                      <span style={{ width: `${urgPts}%`, background: '#DC2626' }} />
+                                      <span style={{ width: `${popPts}%`, background: '#D97706' }} />
+                                      <span style={{ width: `${shortPts}%`, background: '#2563EB' }} />
+                                    </div>
+                                    <strong className="mono" style={{ fontSize: 12.5 }}>{total}</strong>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
                 </>
               )}
 
@@ -460,6 +533,7 @@ export default function App() {
                   onDispatchAll={cc.dispatchAll}
                   onDeliverAll={cc.deliverAll}
                   onReset={cc.resetSimulation}
+                  onRestock={cc.restockDepot}
                 />
               )}
 

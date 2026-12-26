@@ -1,6 +1,6 @@
-import { Droplets, HeartPulse, Zap } from 'lucide-react';
+import { Droplets, HeartPulse, Plus, Zap } from 'lucide-react';
 
-export function InventoryPanel({ depot, currentPlan }) {
+export function InventoryPanel({ depot, currentPlan, onRestock, isBusy }) {
   if (!depot) {
     return (
       <section className="panel" id="section-inventory">
@@ -23,9 +23,9 @@ export function InventoryPanel({ depot, currentPlan }) {
   }
 
   const items = [
-    { key: 'medical', label: 'Medicine', unit: 'kits', color: '#DC2626', icon: HeartPulse },
-    { key: 'water', label: 'Clean Water', unit: 'litres', color: '#2563EB', icon: Droplets },
-    { key: 'power', label: 'Electricity', unit: 'units', color: '#EA580C', icon: Zap },
+    { key: 'medical', label: 'Medicine', unit: 'kits', step: 25, color: '#DC2626', icon: HeartPulse },
+    { key: 'water', label: 'Clean Water', unit: 'litres', step: 500, color: '#2563EB', icon: Droplets },
+    { key: 'power', label: 'Electricity', unit: 'units', step: 100, color: '#EA580C', icon: Zap },
   ];
 
   return (
@@ -72,6 +72,18 @@ export function InventoryPanel({ depot, currentPlan }) {
                   <div>Planned in current plan: <strong>{planned.toLocaleString()} {item.unit}</strong></div>
                   <div>Remaining in storage: <strong>{avail.toLocaleString()} {item.unit}</strong> ({pct}%)</div>
                 </div>
+
+                {onRestock && (
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    style={{ marginTop: 10, width: '100%', padding: '5px 10px', fontSize: 11.5 }}
+                    disabled={isBusy}
+                    onClick={() => onRestock({ [item.key]: item.step })}
+                  >
+                    <Plus size={12} /> Add +{item.step} {item.unit}
+                  </button>
+                )}
               </div>
             );
           })}

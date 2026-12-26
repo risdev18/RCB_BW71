@@ -17,6 +17,7 @@ export function WhatIfPage({
   const [medDelta, setMedDelta] = useState(0);
   const [waterDelta, setWaterDelta] = useState(0);
   const [threatRadius, setThreatRadius] = useState(3.5);
+  const [fairnessBlend, setFairnessBlend] = useState(50); // 0 = Sickest First, 100 = Cover Most People
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState(null);
   const [activeScenario, setActiveScenario] = useState(null);
@@ -74,8 +75,10 @@ export function WhatIfPage({
     });
   };
 
-  const handleAdvancedRun = () =>
-    runPreset('custom', `Custom Test (${threatRadius.toFixed(1)} km flood, Med ${medDelta >= 0 ? '+' : ''}${medDelta})`, {
+  const handleAdvancedRun = () => {
+    const urgencyW = Number((0.65 - (fairnessBlend / 100) * 0.35).toFixed(2));
+    const equityW = Number((0.15 + (fairnessBlend / 100) * 0.35).toFixed(2));
+    return runPreset('custom', `Custom Test (${threatRadius.toFixed(1)} km flood, Med ${medDelta >= 0 ? '+' : ''}${medDelta}, Fairness ${fairnessBlend}%)`, {
       name: 'Custom What-If',
       threat_updates: [
         {
@@ -87,7 +90,13 @@ export function WhatIfPage({
         },
       ],
       depot_stock_delta: { medical: medDelta, water: waterDelta, power: 0 },
+      weights: {
+        urgency_weight: urgencyW,
+        equity_weight: equityW,
+        feasibility_weight: 0.2,
+      },
     });
+  };
 
   const beforePct = result?.before?.metrics?.overall_fulfillment_pct ?? 0;
   const afterPct = result?.after?.metrics?.overall_fulfillment_pct ?? 0;
@@ -188,6 +197,13 @@ export function WhatIfPage({
                     <strong className="mono">{threatRadius.toFixed(1)} km</strong>
                   </div>
                   <input type="range" className="tac-slider" min={15} max={60} value={Math.round(threatRadius * 10)} onChange={(e) => setThreatRadius(Number(e.target.value) / 10)} />
+                </div>
+                <div>
+                  <div className="slider-head">
+                    <span>Fairness (Sickest ↔ Most People)</span>
+                    <strong className="mono">{fairnessBlend}%</strong>
+                  </div>
+                  <input type="range" className="tac-slider" min={0} max={100} step={10} value={fairnessBlend} onChange={(e) => setFairnessBlend(Number(e.target.value))} />
                 </div>
               </div>
               <button type="button" className="btn-primary" style={{ marginTop: 8 }} disabled={running} onClick={handleAdvancedRun}>

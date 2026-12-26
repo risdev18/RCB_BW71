@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Download } from 'lucide-react';
 import { formatShortTime } from '../utils/coordinates';
 
 function eventTone(eventType) {
@@ -49,14 +50,38 @@ export function DecisionHistoryPanel({ history }) {
             Every AI plan, human approval, change, rejection, and delivery is saved here.
           </div>
         </div>
-        <input
-          type="text"
-          className="tac-input"
-          style={{ width: 220, padding: '6px 10px', fontSize: 12 }}
-          placeholder="Search history..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <input
+            type="text"
+            className="tac-input"
+            style={{ width: 220, padding: '6px 10px', fontSize: 12 }}
+            placeholder="Search history..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button
+            type="button"
+            className="btn-outline"
+            style={{ padding: '6px 12px', fontSize: 12 }}
+            onClick={() => {
+              const payload = {
+                generated_at: new Date().toISOString(),
+                platform: 'CRISISCORE (Simulated Audit Report)',
+                total_events: sorted.length,
+                events: sorted,
+              };
+              const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `crisiscore-mission-report-${new Date().toISOString().slice(0, 10)}.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            <Download size={13} /> Export Report
+          </button>
+        </div>
       </div>
 
       <div style={{ maxHeight: 480, overflowY: 'auto' }}>

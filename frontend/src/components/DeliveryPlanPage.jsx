@@ -20,6 +20,7 @@ export function DeliveryPlanPage({
   onDispatchAll,
   onDeliverAll,
   onReset,
+  onRestock,
 }) {
   const [showFairDetails, setShowFairDetails] = useState(false);
   const [selectedSectors, setSelectedSectors] = useState({});
@@ -460,7 +461,7 @@ export function DeliveryPlanPage({
       </section>
 
       <div className="lower-grid">
-        <InventoryPanel depot={depot} currentPlan={currentPlan} />
+        <InventoryPanel depot={depot} currentPlan={currentPlan} onRestock={onRestock} isBusy={isBusy} />
         <FleetPanel vehicles={vehicles} routes={routes} />
       </div>
     </div>

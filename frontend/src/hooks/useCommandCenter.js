@@ -955,6 +955,45 @@ export function useCommandCenter() {
     return client.health();
   }, []);
 
+  const restockDepot = useCallback(
+    async ({ medical = 0, water = 0, power = 0 }) => {
+      setIsBusy(true);
+      try {
+        if (mode === 'live') {
+          const res = await api.updateResources({ medical, water, power });
+          if (res?.depot) setDepot(res.depot);
+          const h = await api.getHistory({ limit: 100 });
+          setHistory(h.history || []);
+          showToast(`Depot restocked (+${medical} med, +${water}L water, +${power} kWh)`, 'success');
+          return res?.depot;
+        }
+        const s = deepClone(mockStateRef.current);
+        s.depot.available.medical = Math.max(0, s.depot.available.medical + medical);
+        s.depot.available.water = Math.max(0, s.depot.available.water + water);
+        s.depot.available.power = Math.max(0, s.depot.available.power + power);
+        s.depot.initial.medical = Math.max(s.depot.initial.medical, s.depot.available.medical);
+        s.depot.initial.water = Math.max(s.depot.initial.water, s.depot.available.water);
+        s.depot.initial.power = Math.max(s.depot.initial.power, s.depot.available.power);
+        addMockHistory(
+          s,
+          'resources_updated',
+          `Depot stock updated (+${medical} med, +${water}L water, +${power} kWh power).`,
+          null,
+          'operator'
+        );
+        commitMockState(s);
+        showToast(`Depot restocked (+${medical} med, +${water}L water, +${power} kWh)`, 'success');
+        return s.depot;
+      } catch (err) {
+        showToast(err.message, 'error');
+        return null;
+      } finally {
+        setIsBusy(false);
+      }
+    },
+    [mode, api, commitMockState, showToast]
+  );
+
   return {
     mode,
     setMode,
@@ -1000,6 +1039,7 @@ export function useCommandCenter() {
     advanceDelivery,
     dispatchAll,
     deliverAll,
+    restockDepot,
     runSimulation,
     resetSimulation,
     testBackendConnection,

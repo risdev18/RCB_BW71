@@ -542,6 +542,28 @@ async def advance_delivery(
     }
 
 
+@app.post("/resources/update")
+def update_depot_resources(delta: dict[str, int]) -> dict:
+    """Add or adjust available depot stock for medical, water, or power."""
+    med_delta = int(delta.get("medical", 0))
+    water_delta = int(delta.get("water", 0))
+    power_delta = int(delta.get("power", 0))
+    engine.depot.available.medical = max(0, engine.depot.available.medical + med_delta)
+    engine.depot.available.water = max(0, engine.depot.available.water + water_delta)
+    engine.depot.available.power = max(0, engine.depot.available.power + power_delta)
+    engine.depot.initial.medical = max(engine.depot.initial.medical, engine.depot.available.medical)
+    engine.depot.initial.water = max(engine.depot.initial.water, engine.depot.available.water)
+    engine.depot.initial.power = max(engine.depot.initial.power, engine.depot.available.power)
+    audit_db.record(
+        AuditEntry(
+            event_type="resources_updated",
+            actor="operator",
+            summary=f"Depot stock updated (+{med_delta} med, +{water_delta}L water, +{power_delta} kWh power).",
+        )
+    )
+    return {"depot": engine.depot.model_dump()}
+
+
 @app.post("/reset")
 def reset_simulation() -> dict:
     """Reset in-memory simulation state to deterministic initial dataset."""
