@@ -205,6 +205,40 @@ export default function App() {
               {/* PAGE 1: COMMAND CENTER */}
               {activeNav === 'overview' && (
                 <>
+                  {cc.depot &&
+                    cc.depot.available.medical === 0 &&
+                    cc.depot.available.water === 0 &&
+                    cc.depot.available.power === 0 && (
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 12,
+                          flexWrap: 'wrap',
+                          padding: '10px 14px',
+                          borderRadius: 10,
+                          background: '#FFFBEB',
+                          border: '1px solid #F59E0B',
+                          color: '#92400E',
+                          fontSize: 13,
+                        }}
+                      >
+                        <span>
+                          <strong>Depot stock depleted (0 left):</strong> All supplies from the previous simulation run were delivered. Reset to start a fresh rescue round.
+                        </span>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          style={{ padding: '6px 14px', fontSize: 12 }}
+                          disabled={cc.isBusy}
+                          onClick={cc.resetSimulation}
+                        >
+                          <RotateCcw size={13} /> Reset & Restock Depot
+                        </button>
+                      </div>
+                    )}
+
                   <KpiCards sectors={cc.sectors} depot={cc.depot} mode={cc.mode} />
 
                   <div className="workspace-grid">
