@@ -311,47 +311,51 @@ export function ConnectionModal({
             </button>
           </div>
 
-          <div>
-            <label className="micro" style={{ display: 'block', marginBottom: 4 }}>
-              REST API Base URL
-            </label>
-            <input
-              className="tac-input mono"
-              value={nextApi}
-              onChange={(e) => setNextApi(e.target.value)}
-              placeholder="http://localhost:8000"
-            />
-          </div>
+          {nextMode === 'live' && (
+            <>
+              <div>
+                <label className="micro" style={{ display: 'block', marginBottom: 4 }}>
+                  REST API Base URL
+                </label>
+                <input
+                  className="tac-input mono"
+                  value={nextApi}
+                  onChange={(e) => setNextApi(e.target.value)}
+                  placeholder="http://localhost:8000"
+                />
+              </div>
 
-          <div>
-            <label className="micro" style={{ display: 'block', marginBottom: 4 }}>
-              WebSocket Stream URL
-            </label>
-            <input
-              className="tac-input mono"
-              value={nextWs}
-              onChange={(e) => setNextWs(e.target.value)}
-              placeholder="ws://localhost:8000/ws"
-            />
-            <div className="micro" style={{ marginTop: 4, fontSize: 8 }}>
-              Current WS status: {wsStatus.toUpperCase()}
-            </div>
-          </div>
+              <div>
+                <label className="micro" style={{ display: 'block', marginBottom: 4 }}>
+                  WebSocket Stream URL
+                </label>
+                <input
+                  className="tac-input mono"
+                  value={nextWs}
+                  onChange={(e) => setNextWs(e.target.value)}
+                  placeholder="ws://localhost:8000/ws"
+                />
+                <div className="micro" style={{ marginTop: 4, fontSize: 8 }}>
+                  Current WS status: {wsStatus.toUpperCase()}
+                </div>
+              </div>
 
-          <button type="button" className="btn-outline" onClick={handleTest} disabled={testing}>
-            {testing ? 'Testing /health...' : 'Test Backend /health'}
-          </button>
+              <button type="button" className="btn-outline" onClick={handleTest} disabled={testing}>
+                {testing ? 'Testing /health...' : 'Test Backend /health'}
+              </button>
 
-          {testResult && (
-            <div
-              className={testResult.ok ? 'impact-row' : 'alert-item'}
-              style={{ marginTop: 0, fontSize: 11 }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                {testResult.ok && <CheckCircle2 size={13} color="#7cde98" />}
-                {testResult.text}
-              </span>
-            </div>
+              {testResult && (
+                <div
+                  className={testResult.ok ? 'impact-row' : 'alert-item'}
+                  style={{ marginTop: 0, fontSize: 11 }}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    {testResult.ok && <CheckCircle2 size={13} color="#7cde98" />}
+                    {testResult.text}
+                  </span>
+                </div>
+              )}
+            </>
           )}
         </div>
 
