@@ -36,7 +36,7 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
   return (
     <header className="topbar">
       <div className="topbar-left">
-        <h1>ResilientEdge AI Command Center</h1>
+        <h1>AAPADVYUH Command Center</h1>
         <div className="sub">Simulation-first crisis intelligence &amp; human-approved response</div>
       </div>
 

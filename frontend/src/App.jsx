@@ -361,7 +361,7 @@ export default function App() {
             </span>
             <span>
               {cc.mode === 'live' ? 'CONNECTED TO FASTAPI' : 'SIMULATED OPERATIONAL DATA'} |
-              RESILIENTEDGE COMMAND PROTOCOL / v2.5
+              AAPADVYUH COMMAND PROTOCOL / v2.5
             </span>
           </footer>
         </main>

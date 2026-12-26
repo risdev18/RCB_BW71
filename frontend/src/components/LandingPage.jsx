@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   TrendingDown,
 } from 'lucide-react';
+import aapadvyuhLogo from '../assets/aapadvyuh-logo.png';
 
 const PREVIEW_SECTORS = [
   { id: 'S01', name: 'Northgate Medical', x: 60, y: 24, status: 'critical', med: '30%', water: '47%', power: '46%' },
@@ -41,14 +42,15 @@ export function LandingPage({ onLaunchCommandCenter, onOpenGuide }) {
       {/* Top Navigation */}
       <header className="landing-nav">
         <div className="landing-nav-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div className="brand-mark">R</div>
-            <div>
-              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 15, color: '#202629' }}>
-                ResilientEdge <span style={{ color: '#E66B35' }}>AI</span>
-              </div>
-              <div className="micro" style={{ fontSize: 8.5 }}>CRISIS INTELLIGENCE PLATFORM</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ background: '#202629', padding: '6px 12px', borderRadius: 8, display: 'inline-flex', alignItems: 'center' }}>
+              <img
+                src={aapadvyuhLogo}
+                alt="AAPADVYUH"
+                style={{ height: 28, width: 'auto', objectFit: 'contain', display: 'block' }}
+              />
             </div>
+            <div className="micro" style={{ fontSize: 8.5 }}>CRISIS INTELLIGENCE PLATFORM</div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

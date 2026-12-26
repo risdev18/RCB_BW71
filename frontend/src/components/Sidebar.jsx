@@ -13,6 +13,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { NAV_ITEMS } from '../config/env';
+import aapadvyuhLogo from '../assets/aapadvyuh-logo.png';
 
 const ICON_MAP = {
   overview: LayoutGrid,
@@ -38,14 +39,13 @@ export function Sidebar({
 }) {
   return (
     <aside className="sidebar" aria-label="Command Navigation">
-      <div className="brand">
-        <div className="brand-mark">R</div>
-        <div className="brand-text">
-          <div className="brand-title">
-            ResilientEdge<em>AI</em>
-          </div>
-          <div className="brand-sub">Emergency Intelligence</div>
-        </div>
+      <div className="brand" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
+        <img
+          src={aapadvyuhLogo}
+          alt="AAPADVYUH Logo"
+          style={{ width: '100%', maxWidth: 186, height: 'auto', objectFit: 'contain', display: 'block' }}
+        />
+        <div className="brand-sub" style={{ paddingLeft: 2 }}>Emergency Intelligence &amp; Coordination</div>
       </div>
 
       <div className="nav-label">Command Workspace</div>
@@ -128,7 +128,7 @@ export function Sidebar({
         </div>
 
         <div className="version-str">
-          ResilientEdge AI v2.4.0 · {mode === 'live' ? 'FASTAPI LIVE' : 'DEMO ENVIRONMENT'}
+          AAPADVYUH v2.5.0 · {mode === 'live' ? 'FASTAPI LIVE' : 'DEMO ENVIRONMENT'}
         </div>
       </div>
     </aside>
