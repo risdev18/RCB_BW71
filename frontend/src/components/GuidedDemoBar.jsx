@@ -46,6 +46,11 @@ export function GuidedDemoBar({
       } else if (idx === 3) {
         if (onTriggerRoadFlash) onTriggerRoadFlash();
         soundEngine.playAlertSiren();
+        // Complete the initial in-transit batch so vehicles return & refuel, and restock for the emergency re-plan
+        if (cc.currentPlan?.id) {
+          await cc.deliverAll(cc.currentPlan.id);
+        }
+        await cc.restockDepot({ medical: 80, water: 1500, power: 250 });
         await cc.updateThreat({
           threat_id: 'T01',
           center: { x: 7.0, y: 1.5 },
@@ -53,6 +58,10 @@ export function GuidedDemoBar({
           severity: 0.92,
           active: true,
         });
+      } else if (idx === 4) {
+        if (!cc.currentPlan || cc.currentPlan.allocations.length === 0) {
+          await cc.refreshAllocation('guided_demo_replan');
+        }
       } else if (idx === 5) {
         if (cc.currentPlan?.status === 'pending_approval' && cc.currentPlan.allocations.length > 0) {
           const planId = cc.currentPlan.id;

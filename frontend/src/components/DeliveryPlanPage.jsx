@@ -173,6 +173,37 @@ export function DeliveryPlanPage({
         </div>
 
         <div className="panel-body">
+          {/* Clear Next-Step Judge Flow Guide */}
+          {!isEmpty && (
+            <div
+              style={{
+                marginBottom: 12,
+                padding: '9px 13px',
+                borderRadius: 8,
+                background: '#F3EBDD',
+                border: '1px solid #DCD9CC',
+                color: '#073F2B',
+                fontSize: 12.5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                flexWrap: 'wrap',
+              }}
+            >
+              <span>
+                <strong>Next Step:</strong>{' '}
+                {isPending
+                  ? 'Review the AI reasons below, then click Approve (or Change / Reject).'
+                  : hasWaiting
+                    ? 'Plan approved! Check/uncheck villages below and click Dispatch Selected or Dispatch All.'
+                    : hasInTransit
+                      ? 'Rescue vehicles are on the way! Click Mark All Delivered above to complete delivery.'
+                      : 'All deliveries completed! Click Reset to run again, or explore What-If & History.'}
+              </span>
+            </div>
+          )}
+
           {roadJamAlert && !roadJamAlert.cleared && (
             <div
               style={{
