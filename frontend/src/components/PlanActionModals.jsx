@@ -286,6 +286,12 @@ export function ConnectionModal({
         </div>
 
         <div className="modal-body">
+          {typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app') && (
+            <div style={{ padding: '10px 12px', borderRadius: 8, background: '#DCFCE7', border: '1px solid #16834F', color: '#073F2B', fontSize: 12 }}>
+              <strong>Standalone Demo Mode Active:</strong> On Vercel, all AI planning, map, What-If, and delivery features run directly in your browser with no external backend required.
+            </div>
+          )}
+
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <button
               type="button"
