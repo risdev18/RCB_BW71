@@ -254,7 +254,7 @@ Updates an existing threat or creates a new one, optionally applies sector deman
 ---
 
 ### 8. `GET /alerts`
-Returns event-driven alerts (newest first).
+Returns event-driven alerts (newest first). Alert `type` values: `shortage_threshold`, `predicted_shortage`, `route_blocked`, `demand_spike`, `plan_infeasible`, `threat_escalation`.
 
 **Response `200`:**
 ```json
@@ -271,6 +271,52 @@ Returns event-driven alerts (newest first).
       "threat_id": null,
       "route_id": null,
       "metadata": { "resource": "medical", "current": 5, "target": 42 }
+    }
+  ]
+}
+```
+
+---
+
+### 8b. `GET /predictions`
+Predicts future resource shortages per sector over a configurable forecast horizon using simulated hourly burn rates and pending approved deliveries.  
+Optional query param: `horizon_hours` (integer `1..72`, default `12`).
+
+**Response `200`:**
+```json
+{
+  "horizon_hours": 12,
+  "summary": {
+    "total_sectors": 8,
+    "sectors_at_risk_count": 7,
+    "imminent_sectors": ["S01", "S02", "S04", "S07"],
+    "at_risk_sectors": ["S01", "S02", "S04", "S07", "S05", "S06", "S03"]
+  },
+  "predictions": [
+    {
+      "sector_id": "S05",
+      "sector_name": "Riverbend Industrial",
+      "current_status": "elevated",
+      "overall_risk": "high",
+      "earliest_critical_resource": "power",
+      "earliest_hours_until_critical": 2.3,
+      "explanation": "Predicted shortage: at 5.7/hr burn rate, S05 power will drop below critical in 2.3h (depletion in 9.6h).",
+      "resources": {
+        "medical": {
+          "current": 20,
+          "incoming_scheduled": 0,
+          "hourly_burn_rate": 1.08,
+          "projected_level": 7.0,
+          "critical_threshold": 8.8,
+          "hours_until_critical": 10.4,
+          "hours_until_depletion": 18.5,
+          "will_cross_critical": true,
+          "risk_level": "moderate",
+          "recommended_preemptive_amount": 2
+        },
+        "water": { "...": "same shape" },
+        "power": { "...": "same shape" }
+      }
     }
   ]
 }

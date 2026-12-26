@@ -13,6 +13,7 @@ from models import (
     AllocationPlan,
     SectorStatus,
 )
+from predictor import predict_shortages
 
 
 class CrisisIntelligenceAgent:
@@ -117,6 +118,31 @@ class CrisisIntelligenceAgent:
                         f"{', '.join(affected)}. Automatic reallocation initiated."
                     ),
                     metadata={"plan_id": active_plan.id, "affected_sectors": affected},
+                )
+                new_alerts.append(alert)
+
+        # 5. Predictive shortage alerts for non-critical sectors projected to cross critical within 6h
+        existing_predicted_sectors = {
+            a.sector_id for a in engine.alerts if a.type == AlertType.PREDICTED_SHORTAGE
+        }
+        forecast = predict_shortages(engine, horizon_hours=6)
+        for pred in forecast["predictions"]:
+            sec_id = pred["sector_id"]
+            if (
+                pred["current_status"] != SectorStatus.CRITICAL.value
+                and pred["overall_risk"] in ("imminent", "high")
+                and sec_id not in existing_predicted_sectors
+            ):
+                res = pred["earliest_critical_resource"]
+                hrs = pred["earliest_hours_until_critical"]
+                alert = Alert(
+                    id=f"ALT-{uuid.uuid4().hex[:6].upper()}",
+                    type=AlertType.PREDICTED_SHORTAGE,
+                    severity=AlertSeverity.WARNING,
+                    title=f"Predicted {res.capitalize()} Shortage in {sec_id}",
+                    message=pred["explanation"],
+                    sector_id=sec_id,
+                    metadata={"resource": res, "hours_until_critical": hrs},
                 )
                 new_alerts.append(alert)
 

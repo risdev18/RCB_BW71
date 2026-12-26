@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Optional
 import uuid
 
 from fastapi import Body, FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from config import get_cors_origins
 from coordinator import CentralDecisionCoordinator
@@ -27,6 +30,7 @@ from models import (
     ThreatUpdateRequest,
 )
 from scoring import check_hard_constraints, compute_composite_scores
+from predictor import predict_shortages
 from websocket_manager import WebSocketManager
 
 app = FastAPI(
@@ -81,6 +85,14 @@ def get_threats() -> dict:
 @app.get("/alerts")
 def get_alerts() -> dict:
     return {"alerts": [a.model_dump() for a in reversed(engine.alerts)]}
+
+
+@app.get("/predictions")
+def get_predictions(
+    horizon_hours: int = Query(default=12, ge=1, le=72),
+) -> dict:
+    """Predict future resource shortages per sector using simulated demand/burn trends."""
+    return predict_shortages(engine, horizon_hours=horizon_hours)
 
 
 @app.get("/history")
@@ -469,3 +481,16 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                 await websocket.send_json({"event": "pong", "data": {}})
     except WebSocketDisconnect:
         ws_manager.disconnect(websocket)
+
+
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if (FRONTEND_DIST / "assets").is_dir():
+    app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="assets")
+
+
+@app.get("/", include_in_schema=False)
+def serve_frontend() -> FileResponse:
+    index_file = FRONTEND_DIST / "index.html"
+    if not index_file.is_file():
+        raise HTTPException(status_code=404, detail="Frontend build not found. Run 'npm run build' in frontend/.")
+    return FileResponse(str(index_file))

@@ -1,9 +1,17 @@
-import { Check, Edit3, RefreshCw, Sparkles, XCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Check, ChevronDown, ChevronUp, Edit3, HelpCircle, RefreshCw, Sparkles, XCircle } from 'lucide-react';
 import { RESOURCE_UNITS } from '../config/env';
 import { formatRelativeTime, getFulfillmentPct } from '../utils/coordinates';
 
+const RESOURCE_BADGE = {
+  medical: { label: 'MEDICAL', color: '#E66B35', bg: 'rgba(230, 107, 53, 0.12)', border: 'rgba(230, 107, 53, 0.4)' },
+  water: { label: 'WATER', color: '#4B6B44', bg: 'rgba(130, 151, 125, 0.16)', border: 'rgba(130, 151, 125, 0.45)' },
+  power: { label: 'POWER', color: '#9A721E', bg: 'rgba(215, 163, 68, 0.16)', border: 'rgba(215, 163, 68, 0.45)' },
+};
+
 export function AiAllocationPanel({
   currentPlan,
+  previousPlan,
   selectedSector,
   isBusy,
   onApprove,
@@ -11,15 +19,18 @@ export function AiAllocationPanel({
   onOpenReject,
   onRegenerate,
 }) {
+  const [showAll, setShowAll] = useState(false);
+  const [inspectedAllocId, setInspectedAllocId] = useState(null);
+
   if (!currentPlan) {
     return (
       <section className="panel ai-panel" id="section-ai">
         <div className="panel-head">
           <h3>
-            <Sparkles size={13} color="#75d9e9" />
-            AI resource allocation
+            <Sparkles size={14} color="#E66B35" />
+            Explainable AI allocation
           </h3>
-          <span className="micro">EDGE ENGINE</span>
+          <span className="micro">COORDINATOR</span>
         </div>
         <div className="panel-body">
           <div className="skeleton" style={{ height: 18, width: '65%', marginBottom: 12 }} />
@@ -32,95 +43,156 @@ export function AiAllocationPanel({
   }
 
   const isPending = currentPlan.status === 'pending_approval';
-  const statusLabel = {
-    pending_approval: 'OPTIMIZATION COMPLETE',
-    approved: 'APPROVED · DISPATCHED',
-    modified: 'MODIFIED · APPROVED',
-    rejected: 'REJECTED BY COMMANDER',
-    superseded: 'SUPERSEDED',
-  }[currentPlan.status] || currentPlan.status.toUpperCase();
+  const statusLabel =
+    {
+      pending_approval: 'AWAITING HUMAN APPROVAL',
+      approved: 'APPROVED · DISPATCHED',
+      modified: 'MODIFIED · APPROVED',
+      rejected: 'REJECTED BY OPERATOR',
+      superseded: 'SUPERSEDED BY NEW PLAN',
+    }[currentPlan.status] || currentPlan.status.toUpperCase();
 
-  // Prioritize selected sector's recommendations at the top, followed by highest composite score
   const sorted = [...currentPlan.allocations].sort((a, b) => {
     const aSel = selectedSector && a.sector === selectedSector.id ? 1 : 0;
     const bSel = selectedSector && b.sector === selectedSector.id ? 1 : 0;
     if (aSel !== bSel) return bSel - aSel;
     return b.scores.composite - a.scores.composite;
   });
-  const topRecs = sorted.slice(0, 4);
 
+  const visibleRecs = showAll ? sorted : sorted.slice(0, 4);
   const focalRec =
-    (selectedSector && currentPlan.allocations.find((a) => a.sector === selectedSector.id)) ||
-    topRecs[0] ||
+    sorted.find((a) => a.id === inspectedAllocId) ||
+    (selectedSector && sorted.find((a) => a.sector === selectedSector.id)) ||
+    sorted[0] ||
     null;
 
-  const projectedSurvivalGain = Math.min(
-    32,
-    Math.max(4.2, currentPlan.metrics.overall_fulfillment_pct * 0.24 + currentPlan.metrics.equity_score * 5)
-  ).toFixed(1);
-
-  const modelConfidence = (
-    88 +
-    currentPlan.metrics.equity_score * 7 +
-    (currentPlan.rejected_constraints_log.length === 0 ? 2.5 : 0.8)
-  ).toFixed(1);
+  const lowerRanked = focalRec
+    ? sorted.filter((a) => a.sector !== focalRec.sector).slice(0, 2)
+    : [];
+  const fulfillmentDelta =
+    previousPlan && previousPlan.id !== currentPlan.id
+      ? Number(
+          (
+            currentPlan.metrics.overall_fulfillment_pct -
+            previousPlan.metrics.overall_fulfillment_pct
+          ).toFixed(1)
+        )
+      : null;
 
   return (
     <section className="panel ai-panel" id="section-ai" aria-label="AI Resource Allocation">
       <div className="panel-head">
         <h3>
-          <Sparkles size={13} color="#75d9e9" />
-          AI resource allocation
+          <Sparkles size={14} color="#E66B35" />
+          Explainable AI allocation
         </h3>
-        <span className="micro">EDGE ENGINE</span>
+        <span className="micro">{currentPlan.allocations.length} ALLOCATIONS</span>
       </div>
 
       <div className="panel-body" style={{ display: 'flex', flexDirection: 'column' }}>
         <div className="ai-status-row">
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#a1e7e9' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#202629', fontWeight: 600 }}>
             <span
               className={`dot ${
-                currentPlan.status === 'rejected'
+                currentPlan.status === 'rejected' || currentPlan.status === 'superseded'
                   ? 'red'
                   : currentPlan.status === 'approved' || currentPlan.status === 'modified'
                     ? 'green'
-                    : 'cyan'
+                    : 'orange'
               }`}
-              style={{ width: 6, height: 6 }}
             />
             {statusLabel}
           </span>
-          <span>{formatRelativeTime(currentPlan.created_at)}</span>
+          <span style={{ color: '#727873' }}>{formatRelativeTime(currentPlan.created_at)}</span>
         </div>
 
+        {/* Human Approval Controls right at the top when pending */}
+        <div className="ai-actions" style={{ marginBottom: 10 }}>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={!isPending || isBusy}
+            onClick={() => onApprove(currentPlan.id)}
+          >
+            <Check size={13} />
+            {currentPlan.status === 'approved'
+              ? 'Approved'
+              : currentPlan.status === 'modified'
+                ? 'Modified'
+                : 'Approve Plan'}
+          </button>
+          <button
+            type="button"
+            className="btn-outline"
+            disabled={!isPending || isBusy}
+            onClick={onOpenModify}
+          >
+            <Edit3 size={12} /> Modify
+          </button>
+          <button
+            type="button"
+            className="btn-danger-outline"
+            disabled={!isPending || isBusy}
+            onClick={onOpenReject}
+          >
+            <XCircle size={12} /> Reject
+          </button>
+        </div>
+
+        {previousPlan && previousPlan.id !== currentPlan.id && (
+          <div className="plan-compare-strip">
+            <span className="micro">VS PREVIOUS ({previousPlan.id})</span>
+            <span className="mono" style={{ fontSize: 10, fontWeight: 600, color: fulfillmentDelta >= 0 ? '#4B6B44' : '#C94C4C' }}>
+              {previousPlan.metrics.overall_fulfillment_pct}% → {currentPlan.metrics.overall_fulfillment_pct}% ({fulfillmentDelta >= 0 ? `+${fulfillmentDelta}` : fulfillmentDelta}%)
+            </span>
+          </div>
+        )}
+
         <div className="rec-list">
-          {topRecs.length === 0 ? (
-            <div className="rec-card" style={{ color: '#8c9ba9', fontSize: 11 }}>
+          {visibleRecs.length === 0 ? (
+            <div className="rec-card" style={{ color: '#727873', fontSize: 11.5 }}>
               No feasible allocations under current depot stock &amp; threat constraints.
             </div>
           ) : (
-            topRecs.map((rec, idx) => {
+            visibleRecs.map((rec, idx) => {
               const isSelectedRec = selectedSector && rec.sector === selectedSector.id;
-              const pillClass = idx === 0 ? 'critical' : idx === 1 ? 'warning' : 'cyan';
+              const isInspected = focalRec && focalRec.id === rec.id;
+              const rb = RESOURCE_BADGE[rec.resource] || RESOURCE_BADGE.medical;
               return (
                 <div
                   key={rec.id}
-                  className={`rec-card${isSelectedRec ? ' selected-sector' : ''}`}
+                  className={`rec-card${isSelectedRec ? ' selected-sector' : ''}${isInspected ? ' inspected' : ''}`}
+                  onClick={() => setInspectedAllocId(rec.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') setInspectedAllocId(rec.id);
+                  }}
                 >
                   <div className="rec-top">
-                    <span className={`pill ${pillClass}`}>
-                      PRIORITY {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="micro" style={{ fontSize: 8 }}>
-                      SCORE {rec.scores.composite.toFixed(2)}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <span
+                        className="pill"
+                        style={{ background: rb.bg, color: rb.color, borderColor: rb.border }}
+                      >
+                        {rb.label}
+                      </span>
+                      <span className="micro" style={{ fontSize: 8.5 }}>
+                        #{String(idx + 1).padStart(2, '0')}
+                      </span>
+                    </div>
+                    <span className="mono" style={{ fontSize: 10, fontWeight: 700, color: '#202629' }}>
+                      COMP {rec.scores.composite.toFixed(2)}
                     </span>
                   </div>
+
                   <div className="rec-sector">
                     {rec.sector} · {rec.sector_name}
                   </div>
+
                   <div className="rec-grid">
                     <span>
-                      {rec.resource}:{' '}
+                      Allocated:{' '}
                       <strong>
                         {rec.amount} {RESOURCE_UNITS[rec.resource]}
                       </strong>
@@ -135,11 +207,12 @@ export function AiAllocationPanel({
                       ETA: <strong>{rec.estimated_eta_min} min</strong>
                     </span>
                   </div>
+
                   <div className="score-chips">
-                    <span>URG {rec.scores.urgency.toFixed(2)}</span>
-                    <span>EQ {rec.scores.equity.toFixed(2)}</span>
-                    <span>FEAS {rec.scores.feasibility.toFixed(2)}</span>
-                    <span>RISK {rec.scores.disruption.toFixed(2)}</span>
+                    <span title="Triage Urgency">URG {rec.scores.urgency.toFixed(2)}</span>
+                    <span title="Equity Gap">EQ {rec.scores.equity.toFixed(2)}</span>
+                    <span title="Logistics Feasibility">FEAS {rec.scores.feasibility.toFixed(2)}</span>
+                    <span title="Disruption Risk">DISP {rec.scores.disruption.toFixed(2)}</span>
                   </div>
                 </div>
               );
@@ -147,9 +220,28 @@ export function AiAllocationPanel({
           )}
         </div>
 
+        {sorted.length > 4 && (
+          <button
+            type="button"
+            className="btn-outline"
+            style={{ marginBottom: 10, justifyContent: 'center', fontSize: 11, padding: '5px 10px' }}
+            onClick={() => setShowAll((v) => !v)}
+          >
+            {showAll ? (
+              <>
+                <ChevronUp size={12} /> Show top 4 allocations
+              </>
+            ) : (
+              <>
+                <ChevronDown size={12} /> Show all {sorted.length} allocations
+              </>
+            )}
+          </button>
+        )}
+
         {/* Decision Explanation */}
         <div className="reason-box">
-          <h4>Why this allocation?</h4>
+          <h4>Decision explanation {focalRec ? `(${focalRec.sector} · ${focalRec.resource.toUpperCase()})` : ''}</h4>
           <p>
             {focalRec
               ? focalRec.reason
@@ -161,74 +253,53 @@ export function AiAllocationPanel({
                     selectedSector.current_levels.water,
                     selectedSector.target_levels.water
                   )}% water reserves remaining. All routes are checked against active threat zones.`
-                : 'Select a sector on the map to inspect its AI triage and equity justification.'}
+                : 'Select an allocation card to inspect its triage, equity, and constraint justification.'}
           </p>
         </div>
 
-        {/* Conflict Resolutions or Rejected Constraints */}
-        {(currentPlan.conflict_resolutions?.length > 0 ||
-          currentPlan.rejected_constraints_log?.length > 0) && (
-          <div className="conflict-box">
-            <strong className="mono" style={{ fontSize: 8.5, display: 'block', marginBottom: 3 }}>
-              {currentPlan.rejected_constraints_log.length} CONSTRAINT(S) ·{' '}
-              {currentPlan.conflict_resolutions.length} CONFLICT(S) RESOLVED
-            </strong>
-            <div style={{ fontSize: 10, opacity: 0.92 }}>
-              {currentPlan.rejected_constraints_log[0] || currentPlan.conflict_resolutions[0]}
+        {/* Why Not Another Sector? */}
+        {(lowerRanked.length > 0 ||
+          currentPlan.rejected_constraints_log?.length > 0 ||
+          currentPlan.conflict_resolutions?.length > 0) && (
+          <div className="why-not-box">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+              <HelpCircle size={12} color="#E66B35" />
+              <span className="micro" style={{ color: '#202629', fontWeight: 600 }}>WHY NOT ANOTHER SECTOR?</span>
             </div>
+            {focalRec && lowerRanked.length > 0 && (
+              <div style={{ fontSize: 10.5, color: '#464C48', marginBottom: 4 }}>
+                {focalRec.sector} ({focalRec.resource}) scored{' '}
+                <strong>{focalRec.scores.composite.toFixed(2)}</strong> vs.{' '}
+                {lowerRanked.map((lr) => `${lr.sector} (${lr.scores.composite.toFixed(2)})`).join(', ')}.
+              </div>
+            )}
+            {currentPlan.conflict_resolutions?.slice(0, 2).map((c, i) => (
+              <div key={i} style={{ fontSize: 10.5, color: '#845E17', marginTop: 2 }}>
+                • {c}
+              </div>
+            ))}
+            {currentPlan.rejected_constraints_log?.slice(0, 2).map((r, i) => (
+              <div key={i} style={{ fontSize: 10.5, color: '#932B2B', marginTop: 2 }}>
+                • {r}
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Projected Impact */}
         <div className="impact-row">
-          <span className="micro" style={{ color: '#9bd8b2' }}>
-            PROJECTED IMPACT
+          <span className="micro" style={{ color: '#41593D', fontWeight: 600 }}>
+            PLAN METRICS · {currentPlan.metrics.total_allocated_units} UNITS
           </span>
-          <span className="mono" style={{ color: '#7cde98', fontWeight: 600, fontSize: 12 }}>
-            +{projectedSurvivalGain}% survival rate
+          <span className="mono" style={{ color: '#41593D', fontWeight: 700, fontSize: 11.5 }}>
+            {currentPlan.metrics.overall_fulfillment_pct}% fulfillment · EQ {Math.round(currentPlan.metrics.equity_score * 100)}%
           </span>
-        </div>
-
-        {/* Human-in-the-Loop Controls */}
-        <div className="ai-actions">
-          <button
-            type="button"
-            className="btn-cyan"
-            disabled={!isPending || isBusy}
-            onClick={() => onApprove(currentPlan.id)}
-          >
-            <Check size={13} />
-            {currentPlan.status === 'approved'
-              ? 'Approved'
-              : currentPlan.status === 'modified'
-                ? 'Modified'
-                : 'Approve'}
-          </button>
-          <button
-            type="button"
-            className="btn-outline"
-            disabled={!isPending || isBusy}
-            onClick={onOpenModify}
-            style={{ justifyContent: 'center' }}
-          >
-            <Edit3 size={12} /> Modify
-          </button>
-          <button
-            type="button"
-            className="btn-danger-outline"
-            disabled={!isPending || isBusy}
-            onClick={onOpenReject}
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}
-          >
-            <XCircle size={12} /> Reject
-          </button>
         </div>
 
         {!isPending && (
           <button
             type="button"
             className="btn-outline"
-            style={{ marginTop: 8, justifyContent: 'center', width: '100%' }}
+            style={{ marginTop: 4, justifyContent: 'center', width: '100%' }}
             disabled={isBusy}
             onClick={() => onRegenerate('operator_refresh')}
           >
@@ -237,15 +308,15 @@ export function AiAllocationPanel({
         )}
 
         {currentPlan.reviewed_by && (
-          <div className="micro" style={{ marginTop: 8, fontSize: 8, color: '#8c9ba9' }}>
+          <div className="micro" style={{ marginTop: 8, fontSize: 9, color: '#727873' }}>
             {currentPlan.status.toUpperCase()} by {currentPlan.reviewed_by} ·{' '}
             {currentPlan.review_reason}
           </div>
         )}
 
         <div className="ai-footer-row" style={{ marginTop: 'auto', paddingTop: 10 }}>
-          <span>MODEL CONFIDENCE · {currentPlan.id}</span>
-          <span style={{ color: '#75d9e9', fontWeight: 600 }}>{Math.min(99.2, Number(modelConfidence))}%</span>
+          <span>HARD CONSTRAINTS: VERIFIED</span>
+          <span style={{ color: '#E66B35', fontWeight: 600 }}>{currentPlan.id}</span>
         </div>
       </div>
     </section>

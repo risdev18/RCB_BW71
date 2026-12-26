@@ -14,6 +14,10 @@ import { ScenarioSimulatorPanel } from './components/ScenarioSimulatorPanel';
 import { AnalyticsCharts } from './components/AnalyticsCharts';
 import { SectorIntelligencePanel } from './components/SectorIntelligencePanel';
 import { DecisionHistoryPanel } from './components/DecisionHistoryPanel';
+import { PreventionWindowCard, ResourceForecastPanel } from './components/ResourceForecastPanel';
+import { AutoResponseStepper } from './components/AutoResponseStepper';
+import { GuidedDemoBar } from './components/GuidedDemoBar';
+import { LandingPage } from './components/LandingPage';
 import {
   ConnectionModal,
   ModifyPlanModal,
@@ -23,6 +27,7 @@ import {
 export default function App() {
   const cc = useCommandCenter();
 
+  const [view, setView] = useState('landing'); // 'landing' | 'command'
   const [activeNav, setActiveNav] = useState('overview');
   const [showThreatOverlay, setShowThreatOverlay] = useState(true);
   const [exclusionRadiusKm, setExclusionRadiusKm] = useState(1.0); // scale factor displayed as 2.0-10.0 km slider
@@ -51,7 +56,12 @@ export default function App() {
 
   const activeNavMeta = NAV_ITEMS.find((n) => n.id === activeNav);
   const criticalAlertCount = cc.alerts.filter((a) => a.severity === 'critical').length;
+  const imminentForecastCount = cc.predictions?.summary?.imminent_sectors?.length || 0;
   const selectedSector = cc.sectors.find((s) => s.id === cc.selectedSectorId) || cc.sectors[0] || null;
+
+  if (view === 'landing') {
+    return <LandingPage onLaunchCommandCenter={() => setView('command')} />;
+  }
 
   return (
     <div className="shell">
@@ -59,6 +69,7 @@ export default function App() {
         activeNav={activeNav}
         onSelectNav={handleSelectNav}
         criticalAlertCount={criticalAlertCount}
+        imminentForecastCount={imminentForecastCount}
         mode={cc.mode}
         wsStatus={cc.wsStatus}
         onOpenConnectionModal={() => setConnOpen(true)}
@@ -70,7 +81,9 @@ export default function App() {
           alerts={cc.alerts}
           mode={cc.mode}
           wsStatus={cc.wsStatus}
+          error={cc.error}
           onOpenConnectionModal={() => setConnOpen(true)}
+          onGoLanding={() => setView('landing')}
         />
 
         {cc.toast && (
@@ -197,11 +210,26 @@ export default function App() {
             </>
           ) : (
             <>
+              {/* Guided Demonstration Mode */}
+              <GuidedDemoBar cc={cc} />
+
               {/* 4 Operational KPI Metric Cards */}
               <KpiCards
                 sectors={cc.sectors}
                 depot={cc.depot}
                 currentPlan={cc.currentPlan}
+              />
+
+              {/* Compact Prevention Window Forecast Widget */}
+              <PreventionWindowCard
+                predictions={cc.predictions}
+                horizonHours={cc.horizonHours}
+                selectedSectorId={cc.selectedSectorId}
+                onSelectSector={cc.setSelectedSectorId}
+                onJumpToForecast={() => {
+                  setActiveNav('forecast');
+                  document.getElementById('section-forecast')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
               />
 
               {/* Primary Workspace: Interactive Leaflet Map + AI Resource Allocation Panel */}
@@ -220,6 +248,7 @@ export default function App() {
 
                 <AiAllocationPanel
                   currentPlan={cc.currentPlan}
+                  previousPlan={cc.previousPlan}
                   selectedSector={selectedSector}
                   isBusy={cc.isBusy}
                   onApprove={cc.approvePlan}
@@ -228,6 +257,15 @@ export default function App() {
                   onRegenerate={cc.refreshAllocation}
                 />
               </div>
+
+              {/* Automatic Response 7-Step Sequence */}
+              <AutoResponseStepper
+                currentPlan={cc.currentPlan}
+                threats={cc.threats}
+                routes={cc.routes}
+                alerts={cc.alerts}
+                lastAutoResponse={cc.lastAutoResponse}
+              />
 
               {/* 3-Column Operations Grid: Inventory, Fleet, Deliveries */}
               <div className="bottom-grid">
@@ -239,6 +277,16 @@ export default function App() {
                   isBusy={cc.isBusy}
                 />
               </div>
+
+              {/* Dedicated Resource Shortage Forecast Page */}
+              <ResourceForecastPanel
+                predictions={cc.predictions}
+                predictionsLoading={cc.predictionsLoading}
+                horizonHours={cc.horizonHours}
+                onChangeHorizon={cc.setHorizonHours}
+                selectedSectorId={cc.selectedSectorId}
+                onSelectSector={cc.setSelectedSectorId}
+              />
 
               {/* 2-Column Intelligence Grid: Threat Monitoring + What-If Simulator */}
               <div className="lower-grid">
@@ -256,6 +304,7 @@ export default function App() {
 
                 <ScenarioSimulatorPanel
                   threats={cc.threats}
+                  sectors={cc.sectors}
                   onRunSimulation={cc.runSimulation}
                 />
               </div>
@@ -276,20 +325,27 @@ export default function App() {
                 }}
               />
 
-              {/* Decision History & Audit Trail */}
-              <DecisionHistoryPanel history={cc.history} />
+              {/* Crisis Event Timeline & Audit Trail */}
+              <DecisionHistoryPanel history={cc.history} alerts={cc.alerts} />
             </>
           )}
 
           <footer className="app-footer">
             <span>
-              <span className="dot green" style={{ width: 6, height: 6, marginRight: 6 }} />
-              ALL SYSTEMS NOMINAL | DATA SYNC:{' '}
-              {cc.mode === 'live' ? `LIVE (${cc.wsStatus.toUpperCase()})` : 'DEMO ENGINE'}
+              <span
+                className={`dot ${cc.error ? 'red' : cc.mode === 'live' && cc.wsStatus === 'connected' ? 'green' : 'amber'}`}
+                style={{ width: 6, height: 6, marginRight: 6 }}
+              />
+              {cc.error
+                ? 'BACKEND DISCONNECTED'
+                : cc.mode === 'live'
+                  ? `LIVE API · WS ${cc.wsStatus.toUpperCase()}`
+                  : 'SIMULATED DEMO MODE'}{' '}
+              | DECISION-SUPPORT PLATFORM ONLY
             </span>
             <span>
               {cc.mode === 'live' ? 'CONNECTED TO FASTAPI' : 'SIMULATED OPERATIONAL DATA'} |
-              RESILIENTEDGE COMMAND PROTOCOL / v2.4
+              RESILIENTEDGE COMMAND PROTOCOL / v2.5
             </span>
           </footer>
         </main>

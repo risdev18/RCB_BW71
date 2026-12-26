@@ -49,10 +49,18 @@ class AlertSeverity(str, Enum):
 
 class AlertType(str, Enum):
     SHORTAGE_THRESHOLD = "shortage_threshold"
+    PREDICTED_SHORTAGE = "predicted_shortage"
     ROUTE_BLOCKED = "route_blocked"
     DEMAND_SPIKE = "demand_spike"
     PLAN_INFEASIBLE = "plan_infeasible"
     THREAT_ESCALATION = "threat_escalation"
+
+
+class ShortageRiskLevel(str, Enum):
+    LOW = "low"
+    MODERATE = "moderate"
+    HIGH = "high"
+    IMMINENT = "imminent"
 
 
 class Coordinates(BaseModel):

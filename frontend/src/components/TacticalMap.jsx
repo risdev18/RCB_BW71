@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Crosshair, Minus, Plus } from 'lucide-react';
+import { Crosshair, Maximize2, Minus, Plus } from 'lucide-react';
 import {
   DEPOT_CENTER,
   SAFE_ZONES,
@@ -25,11 +25,12 @@ export function TacticalMap({
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const overlayLayerRef = useRef(null);
+  const vehicleLayerRef = useRef(null);
   const tileLayerRef = useRef(null);
 
-  const [layerMode, setLayerMode] = useState('tactical'); // 'tactical' | 'grid'
+  const [layerMode, setLayerMode] = useState('tactical'); // 'tactical' | 'grid' | 'contrast'
+  const [zoomLevel, setZoomLevel] = useState(12);
 
-  // Initialize Leaflet map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -42,25 +43,21 @@ export function TacticalMap({
       attributionControl: false,
     });
 
-    // Dark CartoDB base layer with graceful fallback to CSS #0b1921 tactical canvas
-    const tiles = L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-      {
-        subdomains: 'abcd',
-        maxZoom: 19,
-        opacity: 0.72,
-      }
-    ).addTo(map);
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      opacity: 0.85,
+    }).addTo(map);
+
+    map.on('zoomend', () => setZoomLevel(map.getZoom()));
 
     const group = L.layerGroup().addTo(map);
+    const vehicleGroup = L.layerGroup().addTo(map);
     mapRef.current = map;
     overlayLayerRef.current = group;
+    vehicleLayerRef.current = vehicleGroup;
     tileLayerRef.current = tiles;
 
-    // Handle responsive resize cleanly
-    const ro = new ResizeObserver(() => {
-      map.invalidateSize();
-    });
+    const ro = new ResizeObserver(() => map.invalidateSize());
     ro.observe(containerRef.current);
 
     return () => {
@@ -68,73 +65,60 @@ export function TacticalMap({
       map.remove();
       mapRef.current = null;
       overlayLayerRef.current = null;
+      vehicleLayerRef.current = null;
       tileLayerRef.current = null;
     };
   }, []);
 
-  // Adjust tile opacity for Grid mode
   useEffect(() => {
-    if (tileLayerRef.current) {
-      tileLayerRef.current.setOpacity(layerMode === 'grid' ? 0.35 : 0.72);
-    }
+    if (!tileLayerRef.current) return;
+    tileLayerRef.current.setOpacity(layerMode === 'grid' ? 0.25 : layerMode === 'contrast' ? 0.95 : 0.82);
   }, [layerMode]);
 
-  // Render tactical overlays (safe zones, threat zones, routes, depot, vehicles, 8 sectors)
   useEffect(() => {
     const group = overlayLayerRef.current;
     if (!group) return;
     group.clearLayers();
 
-    // 1. Safe Zones (dashed green rings)
+    // 1. Safe Zones (Sage dashed rings)
     SAFE_ZONES.forEach((sz) => {
       const center = kmToLatLng(sz.center);
-      const radiusM = kmRadiusToMeters(sz.radius_km);
       L.circle(center, {
-        radius: radiusM,
-        color: '#7cde98',
+        radius: kmRadiusToMeters(sz.radius_km),
+        color: '#82977D',
         weight: 1.5,
         dashArray: '6 5',
-        fillColor: '#7cde98',
-        fillOpacity: 0.08,
+        fillColor: '#82977D',
+        fillOpacity: 0.1,
       })
         .bindTooltip(
-          `<div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#dce4ec">
-             <strong style="color:#7cde98">${sz.name}</strong><br/>
-             ${sz.subtitle}<br/>Cap: ${sz.capacity.toLocaleString()} evacuees
+          `<div style="font-family:'IBM Plex Mono',monospace;font-size:10px">
+             <strong style="color:#82977D">${sz.name}</strong><br/>
+             ${sz.subtitle}<br/>Simulated Cap: ${sz.capacity.toLocaleString()}
            </div>`,
           { sticky: true, className: 're-leaflet-tooltip' }
         )
         .addTo(group);
-
-      L.marker(center, {
-        interactive: false,
-        icon: L.divIcon({
-          className: 're-sector-marker',
-          html: `<div style="transform:translate(-50%,-50%);font-family:'IBM Plex Mono',monospace;font-size:7.5px;color:#7cde98;background:rgba(10,28,22,0.86);border:1px solid rgba(124,222,152,0.45);padding:2px 5px;border-radius:2px;white-space:nowrap;letter-spacing:0.6px;">${sz.name.toUpperCase()}</div>`,
-          iconSize: [0, 0],
-        }),
-      }).addTo(group);
     });
 
-    // 2. Threat Perimeters (dashed red circles)
+    // 2. Threat Perimeters (Critical Red dashed circles)
     if (showThreatOverlay) {
       threats.forEach((t) => {
         if (!t.active) return;
         const center = kmToLatLng(t.center);
         const effRadius = Number((t.radius_km * threatRadiusScale).toFixed(2));
-        const radiusM = kmRadiusToMeters(effRadius);
 
         L.circle(center, {
-          radius: radiusM,
-          color: '#f47573',
-          weight: 1.8,
+          radius: kmRadiusToMeters(effRadius),
+          color: '#C94C4C',
+          weight: 2,
           dashArray: '7 5',
-          fillColor: '#f47573',
-          fillOpacity: 0.14 + t.severity * 0.12,
+          fillColor: '#C94C4C',
+          fillOpacity: 0.14 + t.severity * 0.1,
         })
           .bindTooltip(
-            `<div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#dce4ec">
-               <strong style="color:#f47573">${t.id} · ${t.name}</strong><br/>
+            `<div style="font-family:'IBM Plex Mono',monospace;font-size:10px">
+               <strong style="color:#C94C4C">${t.id} · ${t.name}</strong><br/>
                Type: ${t.threat_type.replace('_', ' ')}<br/>
                Severity: ${Math.round(t.severity * 100)}% · Radius: ${effRadius} km<br/>
                Blocked routes: ${t.affected_route_ids?.length ? t.affected_route_ids.join(', ') : 'None'}
@@ -147,14 +131,14 @@ export function TacticalMap({
           interactive: false,
           icon: L.divIcon({
             className: 're-sector-marker',
-            html: `<div style="transform:translate(-50%,-50%);font-family:'IBM Plex Mono',monospace;font-size:7.5px;color:#f47573;background:rgba(40,22,26,0.9);border:1px solid rgba(244,117,115,0.5);padding:2px 5px;border-radius:2px;white-space:nowrap;letter-spacing:0.6px;">${t.id} · THREAT ${Math.round(t.severity * 100)}%</div>`,
+            html: `<div class="threat-badge-pulse">${t.id} · ${Math.round(t.severity * 100)}%</div>`,
             iconSize: [0, 0],
           }),
         }).addTo(group);
       });
     }
 
-    // 3. Delivery Routes (animated cyan dashed, or red dashed when blocked)
+    // 3. Simulated Routes (Signal Orange when active/selected, Critical Red when blocked)
     const activeAllocByRoute = {};
     if (currentPlan?.allocations) {
       currentPlan.allocations.forEach((a) => {
@@ -171,15 +155,14 @@ export function TacticalMap({
       const isSelected = route.to_sector_id === selectedSectorId;
 
       L.polyline(pts, {
-        color: isBlocked ? '#f47573' : '#75d9e9',
-        weight: isSelected ? 2.8 : allocs.length > 0 ? 2 : 1.3,
-        opacity: isBlocked ? 0.85 : isSelected ? 0.95 : allocs.length > 0 ? 0.72 : 0.35,
-        dashArray: isBlocked ? '5 6' : '8 7',
-        className: !isBlocked && allocs.length > 0 ? 'route-flow-anim' : '',
+        color: isBlocked ? '#C94C4C' : isSelected || allocs.length > 0 ? '#E66B35' : '#727873',
+        weight: isSelected ? 3.2 : allocs.length > 0 ? 2.4 : 1.4,
+        opacity: isBlocked ? 0.92 : isSelected ? 0.95 : allocs.length > 0 ? 0.8 : 0.4,
+        dashArray: isBlocked ? '5 6' : '8 6',
       })
         .bindTooltip(
-          `<div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#dce4ec">
-             <strong style="color:${isBlocked ? '#f47573' : '#75d9e9'}">${route.id}</strong> (${route.distance_km} km · ETA ${route.estimated_time_min}m)<br/>
+          `<div style="font-family:'IBM Plex Mono',monospace;font-size:10px">
+             <strong style="color:${isBlocked ? '#C94C4C' : '#E66B35'}">${route.id}</strong> (Simulated corridor · ${route.distance_km} km)<br/>
              Status: ${isBlocked ? 'BLOCKED BY ' + route.blocking_threat_ids.join(', ') : 'OPEN'}<br/>
              Risk score: ${route.risk_score.toFixed(2)}
            </div>`,
@@ -187,17 +170,24 @@ export function TacticalMap({
         )
         .addTo(group);
 
-      // Show midpoint vehicle badge for assigned/allocated routes
-      if (!isBlocked && allocs.length > 0) {
+      if (isBlocked) {
+        const midPt = pts[Math.floor(pts.length / 2)];
+        L.marker(midPt, {
+          interactive: false,
+          icon: L.divIcon({
+            className: 're-sector-marker',
+            html: `<div class="route-blocked-badge">BLOCKED · ${route.id}</div>`,
+            iconSize: [0, 0],
+          }),
+        }).addTo(group);
+      } else if (allocs.length > 0 && allocs[0].delivery_status !== 'in_transit' && zoomLevel >= 12) {
         const primaryAlloc = allocs[0];
         const midPt = pts[Math.floor(pts.length / 2)];
         const veh = vehicles.find((v) => v.id === primaryAlloc.vehicle_id);
         const statusShort =
-          primaryAlloc.delivery_status === 'in_transit'
-            ? 'EN ROUTE'
-            : primaryAlloc.delivery_status === 'delivered'
-              ? 'DONE'
-              : `${Math.round(primaryAlloc.estimated_eta_min)}m`;
+          primaryAlloc.delivery_status === 'delivered'
+            ? 'DELIVERED'
+            : `${Math.round(primaryAlloc.estimated_eta_min)}m`;
 
         L.marker(midPt, {
           interactive: false,
@@ -216,21 +206,21 @@ export function TacticalMap({
         className: 're-sector-marker',
         html: `<div class="depot-pin-wrap">
           <div class="depot-pin">H</div>
-          <div class="marker-label" style="border-color:rgba(117,217,233,0.6);color:#9de7e9">HUB-01 · DEPOT</div>
+          <div class="marker-label">HUB-01</div>
         </div>`,
         iconSize: [0, 0],
       }),
     })
       .bindTooltip(
-        `<div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#dce4ec">
-           <strong style="color:#75d9e9">Central Relief Depot (HUB-01)</strong><br/>
-           Dispatch hub for all 8 sectors
+        `<div style="font-family:'IBM Plex Mono',monospace;font-size:10px">
+           <strong style="color:#E66B35">Central Relief Depot (HUB-01)</strong><br/>
+           Simulated dispatch hub for all 8 sectors
          </div>`,
         { direction: 'top', className: 're-leaflet-tooltip' }
       )
       .addTo(group);
 
-    // 5. 8 Clickable Survivor Sectors
+    // 5. 8 Clickable Sectors (compact labels at low zoom to prevent overlap)
     sectors.forEach((sec) => {
       const meta = getStatusMeta(sec.status);
       const isSelected = sec.id === selectedSectorId;
@@ -240,12 +230,14 @@ export function TacticalMap({
       const watPct = getFulfillmentPct(sec.current_levels.water, sec.target_levels.water);
       const pwrPct = getFulfillmentPct(sec.current_levels.power, sec.target_levels.power);
 
+      const labelText = isSelected || zoomLevel >= 12 ? `${sec.id} · ${sec.name.split(' ')[0]}` : sec.id;
+
       const marker = L.marker(pos, {
         icon: L.divIcon({
           className: 're-sector-marker',
           html: `<div class="marker-wrap ${meta.tone}${isSelected ? ' selected' : ''}" style="--risk:${meta.color}">
             <div class="marker-pin"></div>
-            <div class="marker-label">${sec.id} · ${sec.name.split(' ')[0]}</div>
+            <div class="marker-label">${labelText}</div>
           </div>`,
           iconSize: [0, 0],
         }),
@@ -253,7 +245,7 @@ export function TacticalMap({
 
       marker.on('click', () => onSelectSector(sec.id));
       marker.bindTooltip(
-        `<div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#dce4ec;line-height:1.45">
+        `<div style="font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.45">
            <strong style="color:${meta.color}">${sec.id} · ${sec.name}</strong><br/>
            Status: ${meta.label.toUpperCase()} · Pop: ${sec.population.toLocaleString()}<br/>
            Med: ${medPct}% · Water: ${watPct}% · Power: ${pwrPct}%
@@ -262,43 +254,107 @@ export function TacticalMap({
       );
       marker.addTo(group);
     });
-  }, [sectors, routes, threats, vehicles, currentPlan, selectedSectorId, onSelectSector, showThreatOverlay, threatRadiusScale]);
+  }, [sectors, routes, threats, vehicles, currentPlan, selectedSectorId, onSelectSector, showThreatOverlay, threatRadiusScale, zoomLevel]);
+
+  // Animate vehicles along routes ONLY when delivery_status === 'in_transit'
+  useEffect(() => {
+    const vGroup = vehicleLayerRef.current;
+    if (!vGroup) return;
+    vGroup.clearLayers();
+
+    const inTransitAllocs = (currentPlan?.allocations || []).filter(
+      (a) => a.delivery_status === 'in_transit'
+    );
+    if (inTransitAllocs.length === 0) return;
+
+    const routeMap = Object.fromEntries(routes.map((r) => [r.id, r]));
+    const markers = [];
+
+    inTransitAllocs.forEach((alloc, idx) => {
+      const route = routeMap[alloc.route_id];
+      if (!route || route.blocked || !route.waypoints || route.waypoints.length < 2) return;
+      const pts = route.waypoints.map(kmToLatLng);
+      const marker = L.marker(pts[0], {
+        interactive: false,
+        icon: L.divIcon({
+          className: 're-sector-marker',
+          html: `<div class="vehicle-tag en-route">${alloc.vehicle_id} → ${alloc.sector}</div>`,
+          iconSize: [0, 0],
+        }),
+      }).addTo(vGroup);
+      markers.push({ marker, pts, offset: idx * 0.28 });
+    });
+
+    if (markers.length === 0) return;
+
+    let frameId = null;
+    const start = performance.now();
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const step = (now) => {
+      const elapsed = prefersReduced ? 0.5 : ((now - start) / 6000) % 1;
+      markers.forEach(({ marker, pts, offset }) => {
+        const t = prefersReduced ? 0.5 : (elapsed + offset) % 1;
+        const segCount = pts.length - 1;
+        const scaled = t * segCount;
+        const idx = Math.min(segCount - 1, Math.floor(scaled));
+        const frac = scaled - idx;
+        const [lat1, lng1] = pts[idx];
+        const [lat2, lng2] = pts[idx + 1];
+        marker.setLatLng([lat1 + (lat2 - lat1) * frac, lng1 + (lng2 - lng1) * frac]);
+      });
+      if (!prefersReduced) {
+        frameId = window.requestAnimationFrame(step);
+      }
+    };
+
+    frameId = window.requestAnimationFrame(step);
+    return () => {
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
+  }, [currentPlan, routes]);
 
   const selectedSector = sectors.find((s) => s.id === selectedSectorId) || sectors[0] || null;
   const selectedMeta = selectedSector ? getStatusMeta(selectedSector.status) : null;
   const selectedRoute = selectedSector
     ? routes.find((r) => r.to_sector_id === selectedSector.id)
     : null;
+  const blockedCount = routes.filter((r) => r.blocked).length;
 
   const handleZoomIn = () => mapRef.current?.zoomIn();
   const handleZoomOut = () => mapRef.current?.zoomOut();
   const handleReset = () => mapRef.current?.setView([DEPOT_CENTER.lat, DEPOT_CENTER.lng], 12);
+  const handleFitAll = () => {
+    if (!mapRef.current || sectors.length === 0) return;
+    const pts = [[DEPOT_CENTER.lat, DEPOT_CENTER.lng], ...sectors.map((s) => kmToLatLng(s.coordinates))];
+    mapRef.current.fitBounds(L.latLngBounds(pts), { padding: [46, 46] });
+  };
 
   return (
-    <section className="panel map-panel" id="section-sectors" aria-label="Live Tactical Operations Map">
+    <section className="panel map-panel" id="section-sectors" aria-label="Tactical Crisis Map">
       <div className="panel-head">
-        <h3 className="cyan-bar">Live tactical operations</h3>
-        <span className="micro" style={{ color: '#7cde98' }}>
-          {sectors.length} SECTORS · LIVE
-        </span>
+        <h3>Tactical crisis map</h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {blockedCount > 0 && (
+            <span className="pill critical" style={{ fontSize: 8.5 }}>
+              {blockedCount} ROUTE{blockedCount > 1 ? 'S' : ''} BLOCKED
+            </span>
+          )}
+          <span className="micro">SIMULATED COORDINATES · NOT ROAD NAVIGATION</span>
+        </div>
       </div>
 
-      <div className="map-viewport">
+      <div className={`map-viewport layer-${layerMode}`}>
         <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
 
         {layerMode === 'grid' && <div className="map-grid-overlay" aria-hidden="true" />}
 
-        {/* Corner Reticle Brackets */}
-        <div className="reticle tl" />
-        <div className="reticle tr" />
-        <div className="reticle bl" />
-        <div className="reticle br" />
-
-        {/* Top Map HUD */}
         <div className="map-top-hud">
           <div className="map-chip">
-            <span className="dot cyan" style={{ width: 6, height: 6 }} />
-            SAN FRANCISCO / {selectedSector ? selectedSector.id : 'SECTOR HUB'}
+            <span className="dot orange" style={{ width: 6, height: 6 }} />
+            SECTOR GRID / {selectedSector ? selectedSector.id : 'HUB-01'}
           </div>
 
           <select
@@ -307,12 +363,12 @@ export function TacticalMap({
             value={layerMode}
             onChange={(e) => setLayerMode(e.target.value)}
           >
-            <option value="tactical">Layer: Tactical</option>
-            <option value="grid">Layer: Grid</option>
+            <option value="tactical">Layer: Light OSM</option>
+            <option value="grid">Layer: Ivory Grid</option>
+            <option value="contrast">Layer: High Contrast</option>
           </select>
         </div>
 
-        {/* Right Zoom Controls */}
         <div className="map-tools">
           <button type="button" onClick={handleZoomIn} aria-label="Zoom in" title="Zoom in">
             <Plus size={14} />
@@ -320,59 +376,50 @@ export function TacticalMap({
           <button type="button" onClick={handleZoomOut} aria-label="Zoom out" title="Zoom out">
             <Minus size={14} />
           </button>
-          <button type="button" onClick={handleReset} aria-label="Reset view" title="Reset view">
+          <button type="button" onClick={handleFitAll} aria-label="Fit all sectors" title="Fit all sectors">
+            <Maximize2 size={13} />
+          </button>
+          <button type="button" onClick={handleReset} aria-label="Center on depot" title="Center on depot">
             <Crosshair size={13} />
           </button>
         </div>
 
-        {/* Coordinates HUD */}
         <div className="map-coords-hud">
-          <span>37.7749° N</span>
-          <span style={{ color: '#3b5969' }}>|</span>
-          <span>122.4194° W</span>
-          <span style={{ color: '#3b5969' }}>|</span>
-          <span>N ↑ · 1 KM</span>
+          <span>SIMULATED GRID (37.77° N, 122.42° W)</span>
+          <span>|</span>
+          <span>ZOOM {zoomLevel}</span>
         </div>
 
-        {/* Legend */}
         <div className="map-legend">
           <div className="legend-pill">
             <span className="legend-item">
-              <i className="legend-dot" style={{ background: '#7cde98' }} /> Normal
+              <i className="legend-dot" style={{ background: '#82977D' }} /> Normal
             </span>
             <span className="legend-item">
-              <i className="legend-dot" style={{ background: '#e5b65e' }} /> Warning
+              <i className="legend-dot" style={{ background: '#D7A344' }} /> Elevated
             </span>
             <span className="legend-item">
-              <i className="legend-dot" style={{ background: '#f47573' }} /> Critical
+              <i className="legend-dot" style={{ background: '#C94C4C' }} /> Critical
             </span>
             <span className="legend-item">
-              <i className="legend-line" /> Delivery route
-            </span>
-            <span className="legend-item">
-              <i
-                className="legend-box"
-                style={{ border: '1px dashed #7cde98', background: 'rgba(124,222,152,0.16)' }}
-              />
-              Safe / evacuation
+              <i className="legend-line" /> Active corridor
             </span>
             <span className="legend-item">
               <i
                 className="legend-box"
-                style={{ border: '1px dashed #f47573', background: 'rgba(244,117,115,0.2)' }}
+                style={{ border: '1px dashed #C94C4C', background: 'rgba(201,76,76,0.16)' }}
               />
-              Threat perimeter
+              Threat zone
             </span>
           </div>
         </div>
       </div>
 
-      {/* Selected Sector Detail Bar */}
       {selectedSector && selectedMeta && (
         <div className="sector-detail-bar" aria-live="polite">
           <div>
             <div className="sd-title">
-              <span className="mono" style={{ color: '#75d9e9' }}>
+              <span className="mono" style={{ color: '#E66B35' }}>
                 {selectedSector.id}
               </span>
               {selectedSector.name}
@@ -385,9 +432,9 @@ export function TacticalMap({
           </div>
 
           {[
-            { key: 'medical', label: 'Medical', unit: 'kits', color: '#75d9e9' },
-            { key: 'water', label: 'Water', unit: 'L', color: '#6f9fd4' },
-            { key: 'power', label: 'Power', unit: 'kWh', color: '#c1b485' },
+            { key: 'medical', label: 'Medical', unit: 'kits', color: '#E66B35' },
+            { key: 'water', label: 'Water', unit: 'L', color: '#82977D' },
+            { key: 'power', label: 'Power', unit: 'kWh', color: '#D7A344' },
           ].map((r) => {
             const cur = selectedSector.current_levels[r.key];
             const tgt = selectedSector.target_levels[r.key];
@@ -397,7 +444,7 @@ export function TacticalMap({
                 <div className="sd-metric-label">{r.label}</div>
                 <div className="sd-metric-val">
                   {pct}%{' '}
-                  <span style={{ fontSize: 9, color: '#758493', fontWeight: 400 }}>
+                  <span style={{ fontSize: 9, color: '#727873', fontWeight: 400 }}>
                     ({cur}/{tgt} {r.unit})
                   </span>
                 </div>
@@ -405,7 +452,7 @@ export function TacticalMap({
                   <span
                     style={{
                       width: `${pct}%`,
-                      background: pct < 30 ? '#f47573' : pct < 60 ? '#e5b65e' : r.color,
+                      background: pct < 35 ? '#C94C4C' : pct < 70 ? '#D7A344' : r.color,
                     }}
                   />
                 </div>
@@ -414,20 +461,20 @@ export function TacticalMap({
           })}
 
           <div>
-            <div className="sd-metric-label">Route risk</div>
+            <div className="sd-metric-label">Route status</div>
             <div
               className="sd-metric-val"
               style={{
                 color: selectedRoute?.blocked
-                  ? '#f47573'
+                  ? '#C94C4C'
                   : (selectedRoute?.risk_score || 0) > 0.45
-                    ? '#e5b65e'
-                    : '#7cde98',
+                    ? '#D7A344'
+                    : '#82977D',
               }}
             >
               {selectedRoute?.blocked
                 ? 'BLOCKED'
-                : `${Math.round((selectedRoute?.risk_score || 0) * 100)}%`}
+                : `${Math.round((selectedRoute?.risk_score || 0) * 100)}% risk`}
             </div>
           </div>
 

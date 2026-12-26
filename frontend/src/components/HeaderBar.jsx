@@ -1,41 +1,72 @@
 import { useState } from 'react';
-import { Bell, AlertTriangle, Radio, X } from 'lucide-react';
+import { Bell, AlertTriangle, Home, Radio, X } from 'lucide-react';
 import { formatRelativeTime, formatUtcTime } from '../utils/coordinates';
 
-export function HeaderBar({ utcNow, alerts, mode, wsStatus, onOpenConnectionModal }) {
+export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnectionModal, onGoLanding }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const criticalCount = alerts.filter((a) => a.severity === 'critical').length;
+
+  const systemHealth =
+    mode === 'mock'
+      ? { label: 'Demo Simulation', dot: 'orange' }
+      : error
+        ? { label: 'Disconnected', dot: 'red' }
+        : wsStatus === 'connected'
+          ? { label: 'Operational', dot: 'green' }
+          : { label: 'Degraded (REST Only)', dot: 'amber' };
+
+  const streamLabel =
+    mode === 'mock'
+      ? 'Simulated Engine'
+      : error
+        ? 'Backend Offline'
+        : wsStatus === 'connected'
+          ? 'Live WS Stream'
+          : `WS ${wsStatus}`;
+
+  const streamDot =
+    mode === 'mock'
+      ? 'orange'
+      : error
+        ? 'red'
+        : wsStatus === 'connected'
+          ? 'green'
+          : 'amber';
 
   return (
     <header className="topbar">
       <div className="topbar-left">
         <h1>ResilientEdge AI Command Center</h1>
-        <div className="sub">Disaster response &amp; resource intelligence</div>
+        <div className="sub">Simulation-first crisis intelligence &amp; human-approved response</div>
       </div>
 
       <div className="topbar-right">
-        <span className="status-chip">
-          <span className="dot green" />
-          System status: <strong style={{ color: '#dce4ec', fontWeight: 500 }}>Operational</strong>
+        {onGoLanding && (
+          <button
+            type="button"
+            className="btn-outline"
+            style={{ padding: '5px 10px', fontSize: 11 }}
+            onClick={onGoLanding}
+            title="Return to Product Overview"
+          >
+            <Home size={12} /> Overview Page
+          </button>
+        )}
+
+        <span className="status-chip" title="Reflects actual backend and WebSocket connectivity">
+          <span className={`dot ${systemHealth.dot}`} />
+          System: <strong style={{ color: '#202629', fontWeight: 600 }}>{systemHealth.label}</strong>
         </span>
 
         <button
           type="button"
           className="status-chip"
           onClick={onOpenConnectionModal}
-          style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-          title="Click to configure Live Backend / Demo Mode"
+          style={{ cursor: 'pointer' }}
+          title="Configure Live Backend / Demo Mode"
         >
-          <span
-            className={`dot ${
-              mode === 'live' ? (wsStatus === 'connected' ? 'green' : 'amber') : 'cyan'
-            }`}
-          />
-          {mode === 'live'
-            ? wsStatus === 'connected'
-              ? 'Live WS stream'
-              : 'Live API mode'
-            : 'Live monitoring (Demo)'}
+          <span className={`dot ${streamDot}`} />
+          {streamLabel}
         </button>
 
         <div className="clock-pill" aria-label="UTC Clock">
@@ -61,10 +92,10 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, onOpenConnectionModa
                 top: 40,
                 width: 340,
                 maxWidth: '90vw',
-                background: '#0f1a24',
-                border: '1px solid #2b4456',
-                borderRadius: 5,
-                boxShadow: '0 16px 40px rgba(0,0,0,0.55)',
+                background: '#FFFFFF',
+                border: '1px solid #C6C4BA',
+                borderRadius: 8,
+                boxShadow: '0 16px 36px rgba(32,38,41,0.16)',
                 zIndex: 100,
                 overflow: 'hidden',
               }}
@@ -72,27 +103,28 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, onOpenConnectionModa
               <div
                 style={{
                   padding: '10px 12px',
-                  borderBottom: '1px solid #233342',
+                  borderBottom: '1px solid #DDDCD4',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  background: '#13222e',
+                  background: '#202629',
+                  color: '#FFFFFF',
                 }}
               >
-                <span className="micro" style={{ color: '#a1e7e9' }}>
+                <span className="micro" style={{ color: '#F2F0E9' }}>
                   Active Alerts ({alerts.length})
                 </span>
                 <button
                   type="button"
                   onClick={() => setNotifOpen(false)}
-                  style={{ background: 'none', border: 'none', color: '#8c9ba9', cursor: 'pointer' }}
+                  style={{ background: 'none', border: 'none', color: '#F2F0E9', cursor: 'pointer' }}
                 >
                   <X size={13} />
                 </button>
               </div>
               <div style={{ maxHeight: 300, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {alerts.length === 0 ? (
-                  <div style={{ padding: 12, color: '#758493', textAlign: 'center', fontSize: 11 }}>
+                  <div style={{ padding: 12, color: '#727873', textAlign: 'center', fontSize: 11.5 }}>
                     No active alerts.
                   </div>
                 ) : (
@@ -111,7 +143,7 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, onOpenConnectionModa
                           {formatRelativeTime(a.timestamp)}
                         </span>
                       </div>
-                      <span style={{ fontSize: 10.5, opacity: 0.9 }}>{a.message}</span>
+                      <span style={{ fontSize: 10.5 }}>{a.message}</span>
                     </div>
                   ))
                 )}

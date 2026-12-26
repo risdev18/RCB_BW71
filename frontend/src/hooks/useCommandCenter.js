@@ -37,7 +37,13 @@ export function useCommandCenter() {
   const [alerts, setAlerts] = useState([]);
   const [plans, setPlans] = useState({});
   const [currentPlanId, setCurrentPlanId] = useState(null);
+  const [previousPlanId, setPreviousPlanId] = useState(null);
+  const [lastAutoResponse, setLastAutoResponse] = useState(null);
   const [history, setHistory] = useState([]);
+
+  const [horizonHours, setHorizonHours] = useState(12);
+  const [predictions, setPredictions] = useState(null);
+  const [predictionsLoading, setPredictionsLoading] = useState(false);
 
   const [selectedSectorId, setSelectedSectorId] = useState('S04');
   const [utcNow, setUtcNow] = useState(() => new Date());
@@ -85,18 +91,115 @@ export function useCommandCenter() {
     });
   };
 
+  // Fetch Resource Shortage Predictions (Live API or deterministic client-side simulation in mock mode)
+  const fetchPredictions = useCallback(
+    async (horizon = horizonHours) => {
+      setPredictionsLoading(true);
+      try {
+        if (mode === 'live') {
+          const data = await api.getPredictions(horizon);
+          setPredictions(data);
+          return data;
+        }
+        // Deterministic mock mirror of backend predictor.py for offline Demo mode
+        const s = mockStateRef.current;
+        if (!s) return null;
+        const riskRank = { imminent: 0, high: 1, moderate: 2, low: 3 };
+        const preds = (s.sectors || []).map((sec) => {
+          const popFactor = sec.population / 10000;
+          const vulnMult = 0.85 + 0.5 * sec.vulnerability;
+          const rates = {
+            medical: Number(Math.max(0.5, sec.target_levels.medical * 0.045 * vulnMult * (0.7 + 0.3 * popFactor)).toFixed(2)),
+            water: Number(Math.max(10, sec.target_levels.water * 0.055 * vulnMult * (0.7 + 0.3 * popFactor)).toFixed(2)),
+            power: Number(Math.max(2, sec.target_levels.power * 0.05 * vulnMult * (0.7 + 0.3 * popFactor)).toFixed(2)),
+          };
+          const resources = {};
+          let earliestCrit = null;
+          let worstRes = 'medical';
+          let highestRisk = 'low';
+          for (const res of ['medical', 'water', 'power']) {
+            const cur = sec.current_levels[res];
+            const tgt = Math.max(1, sec.target_levels[res]);
+            const critLine = 0.35 * tgt;
+            const rate = rates[res];
+            const proj = Number(Math.max(0, cur - rate * horizon).toFixed(1));
+            const hDepl = Number((cur / rate).toFixed(1));
+            const hCrit = cur <= critLine ? 0 : Number(((cur - critLine) / rate).toFixed(1));
+            const willCross = hCrit <= horizon;
+            let risk = 'low';
+            if (hCrit <= 3) risk = 'imminent';
+            else if (hCrit <= Math.min(8, horizon * 0.65)) risk = 'high';
+            else if (hCrit <= horizon) risk = 'moderate';
+            resources[res] = {
+              current: cur,
+              incoming_scheduled: 0,
+              hourly_burn_rate: rate,
+              projected_level: proj,
+              critical_threshold: Number(critLine.toFixed(1)),
+              hours_until_critical: hCrit,
+              hours_until_depletion: hDepl,
+              will_cross_critical: willCross,
+              risk_level: risk,
+              recommended_preemptive_amount: Math.max(0, Math.round(critLine + rate * horizon - cur)),
+            };
+            if (earliestCrit === null || hCrit < earliestCrit) {
+              earliestCrit = hCrit;
+              worstRes = res;
+            }
+            if (riskRank[risk] < riskRank[highestRisk]) highestRisk = risk;
+          }
+          return {
+            sector_id: sec.id,
+            sector_name: sec.name,
+            current_status: sec.status,
+            overall_risk: highestRisk,
+            earliest_critical_resource: worstRes,
+            earliest_hours_until_critical: earliestCrit,
+            explanation:
+              earliestCrit === 0
+                ? `${sec.name} (${sec.id}) is already below critical threshold for ${worstRes}.`
+                : earliestCrit <= horizon
+                  ? `Predicted shortage: at ${resources[worstRes].hourly_burn_rate}/hr burn rate, ${sec.id} ${worstRes} will drop below critical in ${earliestCrit}h.`
+                  : `${sec.name} (${sec.id}) remains above critical thresholds through ${horizon}h.`,
+            resources,
+          };
+        });
+        preds.sort((a, b) => riskRank[a.overall_risk] - riskRank[b.overall_risk] || a.earliest_hours_until_critical - b.earliest_hours_until_critical);
+        const out = {
+          horizon_hours: horizon,
+          summary: {
+            total_sectors: preds.length,
+            sectors_at_risk_count: preds.filter((p) => p.overall_risk !== 'low').length,
+            imminent_sectors: preds.filter((p) => p.overall_risk === 'imminent').map((p) => p.sector_id),
+            at_risk_sectors: preds.filter((p) => p.overall_risk !== 'low').map((p) => p.sector_id),
+          },
+          predictions: preds,
+        };
+        setPredictions(out);
+        return out;
+      } catch (err) {
+        showToast(`Forecast error: ${err.message}`, 'error');
+        return null;
+      } finally {
+        setPredictionsLoading(false);
+      }
+    },
+    [mode, api, horizonHours, showToast]
+  );
+
   // Load Live Backend Data
   const loadLiveData = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const [secRes, resRes, vehRes, thrRes, alRes, histRes] = await Promise.all([
+      const [secRes, resRes, vehRes, thrRes, alRes, histRes, predRes] = await Promise.all([
         api.getSectors(),
         api.getResources(),
         api.getVehicles(),
         api.getThreats(),
         api.getAlerts(),
         api.getHistory({ limit: 100 }),
+        api.getPredictions(horizonHours),
       ]);
       setSectors(secRes.sectors || []);
       setDepot(resRes.depot || null);
@@ -105,6 +208,7 @@ export function useCommandCenter() {
       setThreats(thrRes.threats || []);
       setAlerts(alRes.alerts || []);
       setHistory(histRes.history || []);
+      setPredictions(predRes || null);
 
       // Trigger initial plan generation if none loaded
       const allocRes = await api.allocate({ trigger: 'frontend_sync' });
@@ -136,11 +240,19 @@ export function useCommandCenter() {
         commitMockState(init);
         setSelectedSectorId('S04');
         setIsLoading(false);
+        fetchPredictions(horizonHours);
       }, 320);
       return () => window.clearTimeout(timer);
     }
     loadLiveData();
   }, [mode, commitMockState, loadLiveData]);
+
+  // Refresh predictions when horizonHours changes
+  useEffect(() => {
+    if (!isLoading) {
+      fetchPredictions(horizonHours);
+    }
+  }, [horizonHours, isLoading, fetchPredictions]);
 
   // WebSocket subscription in Live mode
   useEffect(() => {
@@ -212,6 +324,7 @@ export function useCommandCenter() {
   }, [mode, wsUrl, api, showToast]);
 
   const currentPlan = currentPlanId ? plans[currentPlanId] || null : null;
+  const previousPlan = previousPlanId ? plans[previousPlanId] || null : null;
 
   // --- Actions ---
   const refreshAllocation = useCallback(
@@ -222,10 +335,20 @@ export function useCommandCenter() {
         if (mode === 'live') {
           const res = await api.allocate({ trigger, weights });
           if (res?.plan) {
+            setPreviousPlanId(currentPlanId);
             setPlans((prev) => ({ ...prev, [res.plan.id]: res.plan }));
             setCurrentPlanId(res.plan.id);
+            setLastAutoResponse({
+              trigger,
+              newlyBlockedRoutes: routes.filter((r) => r.blocked).map((r) => r.id),
+              alertsGenerated: res.alerts_generated || [],
+              previousPlanId: currentPlanId,
+              newPlanId: res.plan.id,
+              timestamp: new Date().toISOString(),
+            });
             showToast(`Plan ${res.plan.id} generated (${res.plan.allocations.length} allocations)`, 'success');
           }
+          fetchPredictions(horizonHours);
           const h = await api.getHistory({ limit: 100 });
           setHistory(h.history || []);
           return res?.plan;
@@ -514,12 +637,22 @@ export function useCommandCenter() {
             setThreats((prev) => prev.map((t) => (t.id === res.threat.id ? res.threat : t)));
           }
           if (res?.reallocated_plan) {
+            setPreviousPlanId(currentPlanId);
             setPlans((prev) => ({ ...prev, [res.reallocated_plan.id]: res.reallocated_plan }));
             setCurrentPlanId(res.reallocated_plan.id);
+            setLastAutoResponse({
+              trigger: `Threat ${res.threat?.id || payload.threat_id} updated`,
+              newlyBlockedRoutes: res.newly_blocked_routes || [],
+              alertsGenerated: res.alerts_generated || [],
+              previousPlanId: currentPlanId,
+              newPlanId: res.reallocated_plan.id,
+              timestamp: new Date().toISOString(),
+            });
           }
           if (res?.alerts_generated?.length) {
             setAlerts((prev) => [...res.alerts_generated, ...prev]);
           }
+          fetchPredictions(horizonHours);
           const [resData, histData] = await Promise.all([
             api.getResources(),
             api.getHistory({ limit: 100 }),
@@ -741,7 +874,14 @@ export function useCommandCenter() {
     alerts,
     plans,
     currentPlan,
+    previousPlan,
+    lastAutoResponse,
     history,
+    horizonHours,
+    setHorizonHours,
+    predictions,
+    predictionsLoading,
+    fetchPredictions,
     selectedSectorId,
     setSelectedSectorId,
 

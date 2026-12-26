@@ -86,6 +86,10 @@ export function createApiClient(baseUrl = ENV.API_BASE_URL) {
     // 8. GET /alerts
     getAlerts: () => request('/alerts', { method: 'GET' }, baseUrl),
 
+    // 8b. GET /predictions
+    getPredictions: (horizonHours = 12) =>
+      request(`/predictions?horizon_hours=${encodeURIComponent(horizonHours)}`, { method: 'GET' }, baseUrl),
+
     // 9. GET /history
     getHistory: ({ limit = 100, planId } = {}) => {
       const params = new URLSearchParams();

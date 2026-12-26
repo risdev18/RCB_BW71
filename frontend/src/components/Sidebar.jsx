@@ -8,12 +8,14 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
+  TrendingDown,
   Truck,
 } from 'lucide-react';
 import { NAV_ITEMS } from '../config/env';
 
 const ICON_MAP = {
   overview: LayoutGrid,
+  forecast: TrendingDown,
   sectors: Radar,
   inventory: Package,
   fleet: Truck,
@@ -27,6 +29,7 @@ export function Sidebar({
   activeNav,
   onSelectNav,
   criticalAlertCount,
+  imminentForecastCount = 0,
   mode,
   wsStatus,
   onOpenConnectionModal,
@@ -48,7 +51,12 @@ export function Sidebar({
         {NAV_ITEMS.map((item) => {
           const Icon = ICON_MAP[item.icon] || Activity;
           const isActive = activeNav === item.id;
-          const badge = item.badgeKey === 'criticalAlerts' ? criticalAlertCount : 0;
+          const badge =
+            item.badgeKey === 'criticalAlerts'
+              ? criticalAlertCount
+              : item.badgeKey === 'imminentForecasts'
+                ? imminentForecastCount
+                : 0;
 
           return (
             <button

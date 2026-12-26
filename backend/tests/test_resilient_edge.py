@@ -246,3 +246,35 @@ def test_what_if_simulation_and_websocket():
         ws.send_text("ping")
         pong = ws.receive_json()
         assert pong["event"] == "pong"
+
+
+def test_resource_shortage_predictor_and_predictive_alerts():
+    client = TestClient(app)
+
+    # 1. Default 12h prediction
+    r12 = client.get("/predictions?horizon_hours=12")
+    assert r12.status_code == 200
+    data12 = r12.json()
+    assert data12["horizon_hours"] == 12
+    assert data12["summary"]["total_sectors"] == 8
+    assert len(data12["predictions"]) == 8
+
+    # Every sector prediction has burn rates, projected levels, and explanation
+    for pred in data12["predictions"]:
+        assert pred["explanation"]
+        assert pred["overall_risk"] in ("imminent", "high", "moderate", "low")
+        for res in ("medical", "water", "power"):
+            fc = pred["resources"][res]
+            assert fc["hourly_burn_rate"] > 0
+            assert fc["projected_level"] <= fc["current"] + fc["incoming_scheduled"]
+
+    # 2. Longer horizon (24h) should flag at least as many at-risk sectors as 2h
+    r2 = client.get("/predictions?horizon_hours=2")
+    r24 = client.get("/predictions?horizon_hours=24")
+    assert r24.json()["summary"]["sectors_at_risk_count"] >= r2.json()["summary"]["sectors_at_risk_count"]
+
+    # 3. Non-critical sector (S05 elevated power: 55/120) should trigger predicted_shortage alert on /allocate
+    alloc = client.post("/allocate")
+    assert alloc.status_code == 200
+    alerts = alloc.json()["alerts_generated"]
+    assert any(a["type"] == "predicted_shortage" for a in alerts)
