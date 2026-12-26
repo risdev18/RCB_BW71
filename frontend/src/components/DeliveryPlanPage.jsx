@@ -19,6 +19,7 @@ export function DeliveryPlanPage({
   onAdvanceDelivery,
   onDispatchAll,
   onDeliverAll,
+  onReset,
 }) {
   const [showFairDetails, setShowFairDetails] = useState(false);
   const [selectedSectors, setSelectedSectors] = useState({});
@@ -220,16 +221,32 @@ export function DeliveryPlanPage({
           )}
 
           {previousPlan && currentPlan && previousPlan.id !== currentPlan.id && (
-            <div style={{ marginBottom: 12, padding: '10px 12px', borderRadius: 8, background: 'rgba(59,130,246,0.14)', border: '1px solid rgba(59,130,246,0.4)', fontSize: 12.5, color: '#BFDBFE' }}>
+            <div style={{ marginBottom: 12, padding: '10px 12px', borderRadius: 8, background: '#EFF6FF', border: '1px solid #3B82F6', fontSize: 12.5, color: '#1E3A8A' }}>
               <strong>Plan updated:</strong> Previous plan met <strong>{previousPlan.metrics.overall_fulfillment_pct}%</strong> of needs. New plan meets <strong>{currentPlan.metrics.overall_fulfillment_pct}%</strong>.
             </div>
           )}
 
           {isEmpty ? (
-            <div style={{ padding: 16, borderRadius: 8, background: 'rgba(239,68,68,0.14)', border: '1px solid #EF4444', color: '#FCA5A5' }}>
-              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6 }}>No deliveries could be planned (0 items).</div>
+            <div style={{ padding: 16, borderRadius: 8, background: '#FEF2F2', border: '1.5px solid #DC2626', color: '#991B1B' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 6 }}>
+                <div style={{ fontWeight: 700, fontSize: 14 }}>No deliveries could be planned (0 items).</div>
+                {onReset && (
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    style={{ padding: '6px 14px', fontSize: 12 }}
+                    disabled={isBusy}
+                    onClick={onReset}
+                  >
+                    <RefreshCw size={13} /> Reset Simulation &amp; Restock
+                  </button>
+                )}
+              </div>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, lineHeight: 1.6 }}>
-                {(currentPlan?.empty_plan_diagnostics || ['Click "Make AI Plan" to generate a plan.']).map((msg, idx) => (
+                {(currentPlan?.empty_plan_diagnostics?.length
+                  ? currentPlan.empty_plan_diagnostics
+                  : ['Click "Make AI Plan" above or "Reset Simulation & Restock" if all depot stock was already delivered.']
+                ).map((msg, idx) => (
                   <li key={idx}>{msg}</li>
                 ))}
               </ul>

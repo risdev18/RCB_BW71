@@ -373,6 +373,7 @@ export default function App() {
                   onAdvanceDelivery={cc.advanceDelivery}
                   onDispatchAll={cc.dispatchAll}
                   onDeliverAll={cc.deliverAll}
+                  onReset={cc.resetSimulation}
                 />
               )}
 
