@@ -1,8 +1,8 @@
-# AAPADVYUH — Autonomous Crisis Resource Allocation Engine
+# CRISISCORE — Autonomous Crisis Resource Allocation Engine
 
 > *"AI helps rescue teams send the right supplies to the right people at the right time — while keeping humans in control."*
 
-AAPADVYUH is a simulation-first **Crisis Intelligence & Resource Allocation Platform** built with **FastAPI**, **WebSockets**, **SQLite**, **React**, and **Leaflet**. It helps emergency coordinators allocate limited **medicine**, **clean water**, and **electricity** across 8 simulated villages in Raigad District, Maharashtra under strict logistics and danger-zone constraints.
+**CRISISCORE** is a simulation-first **Crisis Intelligence & Resource Allocation Platform** built with **FastAPI**, **WebSockets**, **SQLite**, **React**, and **Leaflet**. It helps emergency coordinators allocate limited **medicine**, **clean water**, and **electricity** across 8 simulated villages in Raigad District, Maharashtra under strict logistics and danger-zone constraints.
 
 ---
 
@@ -53,11 +53,19 @@ FastAPI REST + WebSocket Live Stream  <--->  React + Leaflet Frontend (4 Simple 
 
 ---
 
+## Key Features
+- **Tactical Raigad Map & Village Situation Intelligence:** Interactive Leaflet map with simulated village markers, danger zones, blocked routes, moving rescue vehicles, and per-village disaster descriptions.
+- **Transparent Priority Ranking Matrix (0–100):** Ranks all 8 villages with explicit `Urgency (45) + Population (35) + Shortage (20)` breakdowns.
+- **Explainable AI Allocation + Human Approval Gate:** Every allocation includes plain-English reasons, AI vs. First-Come-First-Served comparison, and **Approve / Change / Reject** controls.
+- **Selective Dispatch & Simulated Municipal Road Jam Clearance:** Check/uncheck specific villages to dispatch, track live delivery status, and clear mid-route road jams (simulated).
+- **What-If Scenario Lab & Fairness Slider:** Test road blocks, flood expansion, demand spikes, custom stock deltas, and `Save Sickest First ↔ Cover Most People` trade-offs non-destructively.
+- **Live Inventory Restock & Audit Report Export:** Add depot stock (`POST /resources/update`) and export the SQLite-backed mission audit log (`JSON`).
+
 ## What Is Simulated
 - **8 Villages (`S01`–`S08`):** Simulated populations, coordinates around Raigad District (`18.99° N, 73.12° E`), resource deficits, and hourly consumption rates (`seed=42`).
 - **Central Depot & 4 Vehicles (`V01`–`V04`):** Simulated stock, cargo capacities, and round-trip ranges.
 - **Danger Zones (`T01`–`T02`):** Simulated flood and landslide perimeters that can be expanded to test automatic re-planning.
-- **Disclaimer:** AAPADVYUH is a **decision-support simulation platform**—it does not control real-world emergency operations or road navigation.
+- **Disclaimer:** CRISISCORE is a **decision-support simulation platform**—it does not control real-world emergency operations or road navigation.
 
 ---
 

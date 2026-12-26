@@ -1,6 +1,6 @@
-# ResilientEdge AI — Frontend
+# CRISISCORE — Frontend
 
-Tactical Command Center built with **React + Vite**, **Leaflet**, **Recharts**, and **lucide-react**, recreating the Framer design reference and prepared for full integration with the FastAPI backend (`API_CONTRACT.md`).
+AI Crisis Intelligence & Resource Coordination Command Center built with **React + Vite**, **Leaflet**, and **lucide-react**, integrated with the FastAPI backend (`../API_CONTRACT.md`).
 
 ## Quick Start
 
