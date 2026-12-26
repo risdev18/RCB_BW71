@@ -406,9 +406,82 @@ def simulate_what_if(req: SimulateRequest) -> dict:
 
     return {
         "scenario_name": req.name,
+        "using_remaining_stock_only": engine.active_plan_id is not None,
         "before": baseline_plan.model_dump(),
         "after": after_plan.model_dump(),
         "comparison": comparison,
+    }
+
+
+@app.post("/plans/{plan_id}/dispatch_all")
+async def dispatch_all_deliveries(plan_id: str) -> dict:
+    """Dispatch all allocated items in an approved/modified plan in one click."""
+    plan = engine.plans.get(plan_id)
+    if not plan:
+        raise HTTPException(status_code=404, detail=f"Plan '{plan_id}' not found.")
+    if plan.status not in (PlanStatus.APPROVED, PlanStatus.MODIFIED):
+        raise HTTPException(status_code=400, detail="Approve the plan first before dispatching.")
+
+    updated = 0
+    for item in plan.allocations:
+        if item.delivery_status.value == "allocated":
+            try:
+                engine.advance_delivery(item.id)
+                updated += 1
+            except ValueError:
+                pass
+
+    audit_db.record(
+        AuditEntry(
+            event_type="delivery_status_changed",
+            plan_id=plan.id,
+            actor="commander",
+            summary=f"Dispatched {updated} deliveries — trucks are now on the way",
+            details={"dispatched_count": updated},
+        )
+    )
+    await ws_manager.broadcast("plan_updated", plan.model_dump())
+    return {"plan": plan.model_dump(), "dispatched_count": updated}
+
+
+@app.post("/plans/{plan_id}/deliver_all")
+async def mark_all_delivered(plan_id: str) -> dict:
+    """Complete all in-transit deliveries in an approved/modified plan (trucks arrive & refuel)."""
+    plan = engine.plans.get(plan_id)
+    if not plan:
+        raise HTTPException(status_code=404, detail=f"Plan '{plan_id}' not found.")
+    if plan.status not in (PlanStatus.APPROVED, PlanStatus.MODIFIED):
+        raise HTTPException(status_code=400, detail="Approve the plan first.")
+
+    delivered = 0
+    for item in plan.allocations:
+        if item.delivery_status.value == "allocated":
+            try:
+                engine.advance_delivery(item.id)
+            except ValueError:
+                continue
+        if item.delivery_status.value == "in_transit":
+            try:
+                engine.advance_delivery(item.id)
+                delivered += 1
+            except ValueError:
+                pass
+
+    audit_db.record(
+        AuditEntry(
+            event_type="delivery_status_changed",
+            plan_id=plan.id,
+            actor="commander",
+            summary=f"Completed {delivered} deliveries — help arrived at villages",
+            details={"delivered_count": delivered},
+        )
+    )
+    await ws_manager.broadcast("plan_updated", plan.model_dump())
+    return {
+        "plan": plan.model_dump(),
+        "sectors": [s.model_dump() for s in engine.sectors.values()],
+        "vehicles": [v.model_dump() for v in engine.vehicles.values()],
+        "delivered_count": delivered,
     }
 
 

@@ -5,37 +5,37 @@
    ========================================================================== */
 
 :root {
-  --bg-ivory: #F8FAFC;
-  --bg-ivory-soft: #F1F5F9;
-  --bg-white: #FFFFFF;
-  --bg-graphite: #0F172A;
-  --bg-graphite-elevated: #1E293B;
-  --border-warm: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --border-dark: #334155;
+  --bg-ivory: #0B1220;
+  --bg-ivory-soft: #111A2E;
+  --bg-white: #152036;
+  --bg-graphite: #070C17;
+  --bg-graphite-elevated: #162238;
+  --border-warm: #24334D;
+  --border-strong: #324668;
+  --border-dark: #1E293B;
 
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
   --text-muted: #64748B;
   --text-on-dark: #F8FAFC;
 
-  --signal-orange: #2563EB;
-  --signal-orange-hover: #1D4ED8;
-  --signal-orange-soft: rgba(37, 99, 235, 0.1);
-  --sage: #16A34A;
-  --sage-soft: rgba(22, 163, 74, 0.12);
-  --amber: #EA580C;
-  --amber-soft: rgba(234, 88, 12, 0.12);
-  --critical: #DC2626;
-  --critical-soft: rgba(220, 38, 38, 0.11);
+  --signal-orange: #3B82F6;
+  --signal-orange-hover: #2563EB;
+  --signal-orange-soft: rgba(59, 130, 246, 0.16);
+  --sage: #22C55E;
+  --sage-soft: rgba(34, 197, 94, 0.16);
+  --amber: #F59E0B;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --critical: #EF4444;
+  --critical-soft: rgba(239, 68, 68, 0.16);
 
   --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
 *, *::before, *::after {
@@ -1601,4 +1601,164 @@ h1, h2, h3, h4 {
   .stat-card:hover, .landing-feature-card:hover, .forecast-mini-card:hover, .btn-primary:hover {
     transform: none;
   }
+}
+
+
+/* === Dark Command Center (#0B1220) + Rescue Mission Control Animations === */
+.panel-head {
+  background: #10192B !important;
+  border-bottom-color: #24334D !important;
+}
+.panel-head h3, .topbar-left h1, .stat-number, .rec-sector, .sd-title, .sd-metric-val {
+  color: #F8FAFC !important;
+}
+.topbar {
+  background: rgba(11, 18, 32, 0.94) !important;
+  border-bottom-color: #24334D !important;
+}
+.status-chip {
+  background: #152036 !important;
+  border-color: #24334D !important;
+  color: #CBD5E1 !important;
+}
+.sector-detail-bar {
+  background: #10192B !important;
+  border-top-color: #24334D !important;
+}
+.sector-table th {
+  background: #10192B !important;
+  color: #94A3B8 !important;
+}
+.sector-table td {
+  color: #E2E8F0 !important;
+}
+.sector-table tr:hover td {
+  background: #1A2842 !important;
+}
+.btn-outline {
+  background: #162238 !important;
+  color: #F8FAFC !important;
+  border-color: #324668 !important;
+}
+.btn-outline:hover:not(:disabled) {
+  background: #1F304D !important;
+  border-color: #3B82F6 !important;
+}
+.btn-primary:active:not(:disabled), .btn-outline:active:not(:disabled) {
+  transform: scale(0.97) !important;
+}
+.glow-cta {
+  box-shadow: 0 0 22px rgba(59, 130, 246, 0.45);
+}
+.glow-cta:hover:not(:disabled) {
+  box-shadow: 0 0 28px rgba(59, 130, 246, 0.65) !important;
+}
+
+.map-viewport.layer-tactical .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(196deg) brightness(0.75) contrast(1.1) saturate(0.45) !important;
+}
+
+.radar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(7, 12, 23, 0.84);
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.radar-circle {
+  width: 140px;
+  height: 140px;
+  border-radius: 999px;
+  border: 2px solid rgba(59, 130, 246, 0.6);
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto 16px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 0%, transparent 70%);
+}
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, rgba(59, 130, 246, 0.55), transparent 65deg);
+  animation: radarSpin 1.2s linear infinite;
+}
+
+.edge-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 280;
+  box-shadow: inset 0 0 70px rgba(239, 68, 68, 0.85);
+  animation: edgeFlashOnce 0.9s ease-out forwards;
+}
+
+.marker-wrap.critical .marker-pin {
+  animation: urgentPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes radarSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes edgeFlashOnce {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes urgentPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+  50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep, .marker-wrap.critical .marker-pin, .edge-flash {
+    animation: none !important;
+  }
+}
+
+
+.mobile-menu-btn {
+  display: none !important;
+}
+@media (max-width: 960px) {
+  .mobile-menu-btn {
+    display: grid !important;
+  }
+  .sidebar-wrap {
+    display: none;
+  }
+  .sidebar-wrap.open {
+    display: block;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 250px;
+    z-index: 250;
+  }
+}
+
+
+/* Dark map HUD & mobile drawer contrast fixes */
+.legend-pill, .map-chip, .map-tools button, .marker-label, .threat-badge-pulse {
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #F8FAFC !important;
+  border-color: #324668 !important;
+}
+.threat-badge-pulse {
+  color: #FCA5A5 !important;
+  border-color: rgba(239, 68, 68, 0.7) !important;
+}
+.sidebar-wrap.open .sidebar {
+  height: 100vh !important;
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.65);
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0B1220;
+}
+::-webkit-scrollbar-thumb {
+  background: #24334D;
+  border-radius: 4px;
 }

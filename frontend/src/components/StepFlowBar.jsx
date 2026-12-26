@@ -19,7 +19,7 @@ export function StepFlowBar({ currentPlan, activeNav, onNavigate }) {
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
         gap: 8,
       }}
       aria-label="Step by step workflow"
@@ -35,9 +35,9 @@ export function StepFlowBar({ currentPlan, activeNav, onNavigate }) {
             gap: 8,
             padding: '8px 12px',
             borderRadius: 8,
-            border: `1px solid ${s.done ? '#16A34A' : '#CBD5E1'}`,
-            background: s.done ? '#F0FDF4' : '#FFFFFF',
-            color: '#0F172A',
+            border: `1px solid ${s.done ? '#22C55E' : '#24334D'}`,
+            background: s.done ? 'rgba(34, 197, 94, 0.14)' : '#152036',
+            color: '#F8FAFC',
             fontSize: 12.5,
             fontWeight: 600,
             cursor: 'pointer',

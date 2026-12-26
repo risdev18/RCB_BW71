@@ -28,11 +28,31 @@ export default function App() {
   const [rejectOpen, setRejectOpen] = useState(false);
   const [connOpen, setConnOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [planningStage, setPlanningStage] = useState(null);
+  const [roadFlash, setRoadFlash] = useState(false);
 
   const handleSelectNav = (itemOrId) => {
     const id = typeof itemOrId === 'string' ? itemOrId : itemOrId.id;
     setActiveNav(id);
+    setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleMakePlanWithRadar = async (trigger = 'command_center_button') => {
+    setPlanningStage('Checking villages...');
+    await new Promise((r) => setTimeout(r, 260));
+    setPlanningStage('Checking roads & danger zones...');
+    await new Promise((r) => setTimeout(r, 260));
+    setPlanningStage('Sharing supplies fairly...');
+    await cc.refreshAllocation(trigger);
+    setPlanningStage(null);
+    setActiveNav('plan');
+  };
+
+  const triggerRoadFlash = () => {
+    setRoadFlash(true);
+    window.setTimeout(() => setRoadFlash(false), 950);
   };
 
   if (view === 'landing') {
@@ -71,15 +91,31 @@ export default function App() {
 
   return (
     <div className="shell">
-      <Sidebar
-        activeNav={activeNav}
-        onSelectNav={handleSelectNav}
-        mode={cc.mode}
-        wsStatus={cc.wsStatus}
-        error={cc.error}
-        onOpenConnectionModal={() => setConnOpen(true)}
-        onGoLanding={() => setView('landing')}
-      />
+      {roadFlash && <div className="edge-flash" aria-hidden="true" />}
+
+      {planningStage && (
+        <div className="radar-overlay" role="status" aria-live="polite">
+          <div style={{ textAlign: 'center', color: '#F8FAFC' }}>
+            <div className="radar-circle">
+              <div className="radar-sweep" />
+            </div>
+            <div style={{ fontSize: 18, fontWeight: 700, marginBottom: 4 }}>AI Rescue Planner</div>
+            <div className="mono" style={{ fontSize: 13, color: '#93C5FD' }}>{planningStage}</div>
+          </div>
+        </div>
+      )}
+
+      <div className={mobileMenuOpen ? 'sidebar-wrap open' : 'sidebar-wrap'}>
+        <Sidebar
+          activeNav={activeNav}
+          onSelectNav={handleSelectNav}
+          mode={cc.mode}
+          wsStatus={cc.wsStatus}
+          error={cc.error}
+          onOpenConnectionModal={() => setConnOpen(true)}
+          onGoLanding={() => setView('landing')}
+        />
+      </div>
 
       <div className="content-wrap">
         <HeaderBar
@@ -89,6 +125,7 @@ export default function App() {
           wsStatus={cc.wsStatus}
           error={cc.error}
           onOpenConnectionModal={() => setConnOpen(true)}
+          onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
         />
 
         {cc.toast && (
@@ -153,7 +190,7 @@ export default function App() {
                 <>
                   <KpiCards sectors={cc.sectors} depot={cc.depot} mode={cc.mode} />
 
-                  <div className="workspace-grid" style={{ gridTemplateColumns: '1.45fr 1fr' }}>
+                  <div className="workspace-grid">
                     <TacticalMap
                       sectors={cc.sectors}
                       routes={cc.routes}
@@ -213,15 +250,19 @@ export default function App() {
 
                         {/* Forecast Warnings */}
                         {forecastWarnings.length > 0 && (
-                          <div style={{ padding: 10, borderRadius: 8, background: '#FFF7ED', border: '1px solid #FED7AA' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#9A3412', marginBottom: 4 }}>
+                          <div style={{ padding: 10, borderRadius: 8, background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(245,158,11,0.4)', color: '#FDE68A' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
                               <Clock size={13} /> Running Out Soon (Estimated)
                             </div>
                             {forecastWarnings.map((fw) => (
-                              <div key={fw.sector_id} style={{ fontSize: 11.5, color: '#7C2D12', marginTop: 2 }}>
+                              <div key={fw.sector_id} style={{ fontSize: 11.5, marginTop: 2 }}>
                                 <AlertTriangle size={11} style={{ verticalAlign: 'middle', marginRight: 4 }} />
-                                {fw.sector_name} runs out of {fw.earliest_critical_resource === 'power' ? 'electricity' : fw.earliest_critical_resource} in{' '}
-                                <strong>{fw.earliest_hours_until_critical} hours</strong>
+                                {fw.sector_name}: {fw.earliest_critical_resource === 'power' ? 'electricity' : fw.earliest_critical_resource}{' '}
+                                {fw.earliest_hours_until_critical === 0 ? (
+                                  <strong>Already out</strong>
+                                ) : (
+                                  <>runs out in <strong>{fw.earliest_hours_until_critical} hours</strong></>
+                                )}
                               </div>
                             ))}
                           </div>
@@ -230,13 +271,10 @@ export default function App() {
                         <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
                           <button
                             type="button"
-                            className="btn-primary"
+                            className="btn-primary glow-cta"
                             style={{ width: '100%', padding: '14px 18px', fontSize: 15 }}
                             disabled={cc.isBusy}
-                            onClick={async () => {
-                              await cc.refreshAllocation('command_center_button');
-                              setActiveNav('plan');
-                            }}
+                            onClick={() => handleMakePlanWithRadar('command_center_button')}
                           >
                             <Sparkles size={17} />
                             {cc.isBusy ? 'Making AI Plan...' : 'Make AI Plan'}
@@ -257,7 +295,7 @@ export default function App() {
                     </section>
                   </div>
 
-                  <GuidedDemoBar cc={cc} onNavigate={handleSelectNav} />
+                  <GuidedDemoBar cc={cc} onNavigate={handleSelectNav} onTriggerRoadFlash={triggerRoadFlash} />
                 </>
               )}
 
@@ -270,11 +308,12 @@ export default function App() {
                   vehicles={cc.vehicles}
                   routes={cc.routes}
                   isBusy={cc.isBusy}
-                  onMakePlan={cc.refreshAllocation}
+                  onMakePlan={handleMakePlanWithRadar}
                   onApprove={cc.approvePlan}
                   onOpenModify={() => setModifyOpen(true)}
                   onOpenReject={() => setRejectOpen(true)}
-                  onAdvanceDelivery={cc.advanceDelivery}
+                  onDispatchAll={cc.dispatchAll}
+                  onDeliverAll={cc.deliverAll}
                 />
               )}
 

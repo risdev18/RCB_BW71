@@ -135,6 +135,14 @@ export function createApiClient(baseUrl = ENV.API_BASE_URL) {
         baseUrl
       ),
 
+    // 14b. POST /plans/{id}/dispatch_all
+    dispatchAll: (planId) =>
+      request(`/plans/${encodeURIComponent(planId)}/dispatch_all`, { method: 'POST' }, baseUrl),
+
+    // 14c. POST /plans/{id}/deliver_all
+    deliverAll: (planId) =>
+      request(`/plans/${encodeURIComponent(planId)}/deliver_all`, { method: 'POST' }, baseUrl),
+
     // 15. POST /reset
     reset: () => request('/reset', { method: 'POST' }, baseUrl),
   };

@@ -169,10 +169,27 @@ class FcfsComparison(BaseModel):
     fcfs_people_reached: int = 0
     ai_critical_needs_met: int = 0
     fcfs_critical_needs_met: int = 0
-    ai_unmet_need: int = 0
-    fcfs_unmet_need: int = 0
+    ai_med_kits: int = 0
+    fcfs_med_kits: int = 0
+    ai_water_l: int = 0
+    fcfs_water_l: int = 0
+    ai_power_kwh: int = 0
+    fcfs_power_kwh: int = 0
+    ai_unmet_med: int = 0
+    fcfs_unmet_med: int = 0
+    ai_unmet_water: int = 0
+    fcfs_unmet_water: int = 0
+    ai_unmet_power: int = 0
+    fcfs_unmet_power: int = 0
     ai_fulfillment_pct: float = 0.0
     fcfs_fulfillment_pct: float = 0.0
+
+
+class UnservedVillageInfo(BaseModel):
+    sector_id: str
+    sector_name: str
+    reason: str
+    next_action: str
 
 
 class AllocationPlan(BaseModel):
@@ -185,6 +202,7 @@ class AllocationPlan(BaseModel):
     rejected_constraints_log: list[str] = Field(default_factory=list)
     conflict_resolutions: list[str] = Field(default_factory=list)
     empty_plan_diagnostics: list[str] = Field(default_factory=list)
+    unserved_urgent_villages: list[UnservedVillageInfo] = Field(default_factory=list)
     fcfs_comparison: Optional[FcfsComparison] = None
     reviewed_by: Optional[str] = None
     review_reason: Optional[str] = None

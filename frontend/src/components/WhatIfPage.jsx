@@ -30,7 +30,7 @@ export function WhatIfPage({
   };
 
   const handleRoadBlocked = () =>
-    runPreset('road', 'Road to Village 2 Blocked', {
+    runPreset('road', 'Road to Village 2 - Roha Blocked', {
       name: 'Road Blocked (Roha Corridor)',
       threat_updates: [
         {
@@ -125,13 +125,13 @@ export function WhatIfPage({
             <button
               type="button"
               className="btn-outline"
-              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Road') ? '#2563EB' : '#CBD5E1' }}
+              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Road') ? '#3B82F6' : '#324668' }}
               disabled={running}
               onClick={handleRoadBlocked}
             >
-              <AlertTriangle size={20} color="#DC2626" />
-              <strong style={{ fontSize: 14, color: '#0F172A' }}>Road Blocked</strong>
-              <span style={{ fontSize: 12, color: '#475569', fontWeight: 400 }}>
+              <AlertTriangle size={20} color="#EF4444" />
+              <strong style={{ fontSize: 14, color: '#F8FAFC' }}>Road Blocked</strong>
+              <span style={{ fontSize: 12, color: '#CBD5E1', fontWeight: 400 }}>
                 See what happens if the road to Village 2 - Roha closes.
               </span>
             </button>
@@ -139,13 +139,13 @@ export function WhatIfPage({
             <button
               type="button"
               className="btn-outline"
-              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Flood') ? '#2563EB' : '#CBD5E1' }}
+              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Flood') ? '#3B82F6' : '#324668' }}
               disabled={running}
               onClick={handleFloodExpands}
             >
-              <CloudRain size={20} color="#EA580C" />
-              <strong style={{ fontSize: 14, color: '#0F172A' }}>Flood Zone Expands</strong>
-              <span style={{ fontSize: 12, color: '#475569', fontWeight: 400 }}>
+              <CloudRain size={20} color="#F59E0B" />
+              <strong style={{ fontSize: 14, color: '#F8FAFC' }}>Flood Zone Expands</strong>
+              <span style={{ fontSize: 12, color: '#CBD5E1', fontWeight: 400 }}>
                 Expand the coastal flood zone to 5.5 km and check blocked roads.
               </span>
             </button>
@@ -153,13 +153,13 @@ export function WhatIfPage({
             <button
               type="button"
               className="btn-outline"
-              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Demand') ? '#2563EB' : '#CBD5E1' }}
+              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Demand') ? '#3B82F6' : '#324668' }}
               disabled={running}
               onClick={handleDemandSpike}
             >
-              <TrendingUp size={20} color="#2563EB" />
-              <strong style={{ fontSize: 14, color: '#0F172A' }}>Demand Spike</strong>
-              <span style={{ fontSize: 12, color: '#475569', fontWeight: 400 }}>
+              <TrendingUp size={20} color="#3B82F6" />
+              <strong style={{ fontSize: 14, color: '#F8FAFC' }}>Demand Spike</strong>
+              <span style={{ fontSize: 12, color: '#CBD5E1', fontWeight: 400 }}>
                 More sick people arrive in Village 4 - Mahad Old Town.
               </span>
             </button>
@@ -198,43 +198,55 @@ export function WhatIfPage({
 
           {/* Before vs After Numbers */}
           {result && (
-            <div style={{ marginTop: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-              <div style={{ padding: 14, borderRadius: 8, background: '#F8FAFC', border: '1px solid #CBD5E1' }}>
-                <div className="micro">BEFORE ({activeScenario})</div>
-                <div className="mono" style={{ fontSize: 22, fontWeight: 700, marginTop: 4 }}>{beforePct.toFixed(1)}% needs met</div>
-                <div style={{ fontSize: 12, color: '#475569' }}>{result.before.allocations.length} deliveries</div>
-              </div>
-              <div style={{ padding: 14, borderRadius: 8, background: '#EFF6FF', border: '1px solid #BFDBFE' }}>
-                <div className="micro" style={{ color: '#1D4ED8' }}>AFTER</div>
-                <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: '#1E3A8A', marginTop: 4 }}>{afterPct.toFixed(1)}% needs met</div>
-                <div style={{ fontSize: 12, color: '#334155' }}>
-                  Change: <strong style={{ color: deltaPct >= 0 ? '#16A34A' : '#DC2626' }}>{deltaPct >= 0 ? `+${deltaPct}%` : `${deltaPct}%`}</strong> ·{' '}
-                  {simBlockedIds.length > 0 ? `Newly blocked: ${simBlockedIds.join(', ')}` : 'No new roads blocked'}
-                </div>
-              </div>
-              {simBlockedIds.length > 0 && onApplyThreatLive && (
-                <div style={{ padding: 14, borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
-                  <div style={{ fontSize: 12, color: '#7F1D1D', fontWeight: 600 }}>
-                    Want to apply this blocked road to the live plan and let AI re-plan?
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-danger-outline"
-                    onClick={() =>
-                      onApplyThreatLive({
-                        threat_id: 'T01',
-                        center: { x: 7.0, y: 1.5 },
-                        radius_km: 3.5,
-                        severity: 0.92,
-                        active: true,
-                      })
-                    }
-                  >
-                    Trigger Road Block Live &amp; Re-Plan
-                  </button>
+            <>
+              {result.using_remaining_stock_only && (
+                <div style={{ marginTop: 12, padding: '8px 12px', borderRadius: 6, background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(245,158,11,0.45)', fontSize: 12, color: '#FDE68A' }}>
+                  Note: A plan is already approved, so this What-If test uses only the remaining depot stock. Click Reset on Command Center to test from full stock.
                 </div>
               )}
-            </div>
+              <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+                <div style={{ padding: 14, borderRadius: 8, background: '#10192B', border: '1px solid #24334D' }}>
+                  <div className="micro">BEFORE (STARTING PLAN)</div>
+                  <div className="mono" style={{ fontSize: 22, fontWeight: 700, marginTop: 4, color: '#F8FAFC' }}>{beforePct.toFixed(1)}% needs met</div>
+                  <div style={{ fontSize: 12, color: '#94A3B8' }}>{result.before.allocations.length} deliveries</div>
+                </div>
+                <div style={{ padding: 14, borderRadius: 8, background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.4)' }}>
+                  <div className="micro" style={{ color: '#93C5FD' }}>AFTER ({activeScenario})</div>
+                  <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: '#FFFFFF', marginTop: 4 }}>{afterPct.toFixed(1)}% needs met</div>
+                  <div style={{ fontSize: 12, color: '#CBD5E1' }}>
+                    Change: <strong style={{ color: deltaPct >= 0 ? '#22C55E' : '#EF4444' }}>{deltaPct >= 0 ? `+${deltaPct}%` : `${deltaPct}%`}</strong> ·{' '}
+                    {simBlockedIds.length > 0 ? `Newly blocked: ${simBlockedIds.join(', ')}` : 'No new roads blocked'}
+                  </div>
+                  {deltaPct === 0 && simBlockedIds.length === 0 && (
+                    <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 4 }}>
+                      Why nothing changed: Current vehicles and open roads could still carry the same amount.
+                    </div>
+                  )}
+                </div>
+                {simBlockedIds.length > 0 && onApplyThreatLive && (
+                  <div style={{ padding: 14, borderRadius: 8, background: 'rgba(239,68,68,0.14)', border: '1px solid rgba(239,68,68,0.45)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ fontSize: 12, color: '#FCA5A5', fontWeight: 600 }}>
+                      Apply this blocked road live and let AI re-plan?
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-danger-outline"
+                      onClick={() =>
+                        onApplyThreatLive({
+                          threat_id: 'T01',
+                          center: { x: 7.0, y: 1.5 },
+                          radius_km: 3.5,
+                          severity: 0.92,
+                          active: true,
+                        })
+                      }
+                    >
+                      Block Road Live &amp; Re-Plan
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
           )}
         </div>
       </section>

@@ -13,6 +13,7 @@ import {
 import { createApiClient } from '../services/api';
 import { ResilientEdgeSocket } from '../services/websocket';
 import { cargoUnitsForResource } from '../utils/coordinates';
+import { soundEngine } from '../utils/soundEngine';
 
 function deepClone(v) {
   return JSON.parse(JSON.stringify(v));
@@ -809,6 +810,61 @@ export function useCommandCenter() {
     [mode, api, commitMockState, showToast]
   );
 
+  const dispatchAll = useCallback(
+    async (planId) => {
+      setIsBusy(true);
+      try {
+        if (mode === 'live') {
+          const res = await api.dispatchAll(planId);
+          if (res?.plan) {
+            setPlans((prev) => ({ ...prev, [res.plan.id]: res.plan }));
+            setCurrentPlanId(res.plan.id);
+          }
+          const vehRes = await api.getVehicles();
+          setVehicles(vehRes.vehicles || []);
+          soundEngine.playDispatch();
+          showToast('All rescue trucks & helicopter dispatched!', 'success');
+          return res?.plan;
+        }
+        return null;
+      } catch (err) {
+        showToast(err.message, 'error');
+        return null;
+      } finally {
+        setIsBusy(false);
+      }
+    },
+    [mode, api, showToast]
+  );
+
+  const deliverAll = useCallback(
+    async (planId) => {
+      setIsBusy(true);
+      try {
+        if (mode === 'live') {
+          const res = await api.deliverAll(planId);
+          if (res?.plan) {
+            setPlans((prev) => ({ ...prev, [res.plan.id]: res.plan }));
+            setCurrentPlanId(res.plan.id);
+          }
+          if (res?.sectors) setSectors(res.sectors);
+          if (res?.vehicles) setVehicles(res.vehicles);
+          fetchPredictions(horizonHours);
+          soundEngine.playSuccess();
+          showToast('Help arrived! Villages updated and vehicles refueled.', 'success');
+          return res?.plan;
+        }
+        return null;
+      } catch (err) {
+        showToast(err.message, 'error');
+        return null;
+      } finally {
+        setIsBusy(false);
+      }
+    },
+    [mode, api, fetchPredictions, horizonHours, showToast]
+  );
+
   const runSimulation = useCallback(
     async (request) => {
       try {
@@ -892,6 +948,8 @@ export function useCommandCenter() {
     modifyPlan,
     updateThreat,
     advanceDelivery,
+    dispatchAll,
+    deliverAll,
     runSimulation,
     resetSimulation,
     testBackendConnection,

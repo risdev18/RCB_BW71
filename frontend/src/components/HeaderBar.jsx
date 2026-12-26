@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Bell, AlertTriangle, Radio, X } from 'lucide-react';
+import { Bell, AlertTriangle, Menu, Radio, Volume2, VolumeX, X } from 'lucide-react';
 import { formatRelativeTime, formatUtcTime } from '../utils/coordinates';
+import { soundEngine } from '../utils/soundEngine';
 
-export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnectionModal }) {
+export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnectionModal, onToggleMobileMenu }) {
   const [notifOpen, setNotifOpen] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(0.45);
   const criticalCount = alerts.filter((a) => a.severity === 'critical').length;
 
   const statusInfo =
@@ -15,14 +18,65 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
           ? { label: 'Live Connected', dot: 'green' }
           : { label: 'Reconnecting...', dot: 'amber' };
 
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    soundEngine.setMuted(next);
+  };
+
+  const handleVolume = (e) => {
+    const v = Number(e.target.value);
+    setVolume(v);
+    soundEngine.setVolume(v);
+    if (v > 0 && muted) {
+      setMuted(false);
+      soundEngine.setMuted(false);
+    }
+  };
+
   return (
     <header className="topbar">
-      <div className="topbar-left">
-        <h1>AAPADVYUH — Disaster Help Planner</h1>
-        <div className="sub">Raigad District (Simulated) · Human-approved AI plans</div>
+      <div className="topbar-left" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        {onToggleMobileMenu && (
+          <button
+            type="button"
+            className="icon-btn mobile-menu-btn"
+            onClick={onToggleMobileMenu}
+            aria-label="Toggle menu"
+          >
+            <Menu size={16} />
+          </button>
+        )}
+        <div>
+          <h1>AAPADVYUH — Rescue Mission Control</h1>
+          <div className="sub">Raigad District (Simulated) · Human-approved AI rescue plans</div>
+        </div>
       </div>
 
       <div className="topbar-right">
+        {/* Sound Controls */}
+        <div className="status-chip" style={{ gap: 6 }}>
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+            title={muted ? 'Unmute mission audio' : 'Mute mission audio'}
+            style={{ background: 'none', border: 'none', color: '#F8FAFC', cursor: 'pointer', display: 'grid', placeItems: 'center', padding: 0 }}
+          >
+            {muted ? <VolumeX size={14} color="#EF4444" /> : <Volume2 size={14} color="#3B82F6" />}
+          </button>
+          <input
+            type="range"
+            aria-label="Sound volume"
+            min={0}
+            max={1}
+            step={0.05}
+            value={muted ? 0 : volume}
+            onChange={handleVolume}
+            style={{ width: 54, accentColor: '#3B82F6', cursor: 'pointer' }}
+          />
+        </div>
+
         <button
           type="button"
           className="status-chip"
@@ -31,7 +85,7 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
           title="Connection status"
         >
           <span className={`dot ${statusInfo.dot}`} />
-          <strong style={{ color: '#0F172A', fontWeight: 600 }}>{statusInfo.label}</strong>
+          <strong style={{ color: '#F8FAFC', fontWeight: 600 }}>{statusInfo.label}</strong>
         </button>
 
         <div className="clock-pill" aria-label="IST Clock">
@@ -44,6 +98,7 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
             className="icon-btn"
             aria-label="View alerts"
             onClick={() => setNotifOpen((o) => !o)}
+            style={{ background: '#152036', borderColor: '#24334D', color: '#F8FAFC' }}
           >
             <Bell size={15} />
             {criticalCount > 0 && <span className="notif-dot" />}
@@ -57,10 +112,10 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
                 top: 40,
                 width: 340,
                 maxWidth: '90vw',
-                background: '#FFFFFF',
-                border: '1px solid #CBD5E1',
+                background: '#152036',
+                border: '1px solid #324668',
                 borderRadius: 8,
-                boxShadow: '0 16px 36px rgba(15,23,42,0.16)',
+                boxShadow: '0 16px 36px rgba(0,0,0,0.5)',
                 zIndex: 100,
                 overflow: 'hidden',
               }}
@@ -68,11 +123,11 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
               <div
                 style={{
                   padding: '10px 12px',
-                  borderBottom: '1px solid #E2E8F0',
+                  borderBottom: '1px solid #24334D',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  background: '#0F172A',
+                  background: '#0B1220',
                   color: '#FFFFFF',
                 }}
               >
@@ -89,7 +144,7 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
               </div>
               <div style={{ maxHeight: 300, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {alerts.length === 0 ? (
-                  <div style={{ padding: 12, color: '#64748B', textAlign: 'center', fontSize: 12 }}>
+                  <div style={{ padding: 12, color: '#94A3B8', textAlign: 'center', fontSize: 12 }}>
                     No alerts right now.
                   </div>
                 ) : (

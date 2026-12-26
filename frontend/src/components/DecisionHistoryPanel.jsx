@@ -67,15 +67,15 @@ export function DecisionHistoryPanel({ history }) {
         ) : (
           filtered.map((entry) => (
             <div className="history-row" key={entry.id} style={{ gridTemplateColumns: '115px 190px 1fr' }}>
-              <span style={{ color: '#64748B' }}>{formatShortTime(entry.timestamp)}</span>
+              <span style={{ color: '#94A3B8' }}>{formatShortTime(entry.timestamp)}</span>
               <span>
                 <span className={`pill ${eventTone(entry.event_type)}`} style={{ fontSize: 9 }}>
                   {friendlyEventLabel(entry.event_type)}
                 </span>
               </span>
-              <span style={{ color: '#0F172A', fontFamily: 'var(--font-sans)', fontSize: 12.5 }}>
+              <span style={{ color: '#F8FAFC', fontFamily: 'var(--font-sans)', fontSize: 12.5 }}>
                 {entry.summary}{' '}
-                <span style={{ color: '#64748B', fontSize: 11 }}>· by {entry.actor}</span>
+                <span style={{ color: '#94A3B8', fontSize: 11 }}>· by {entry.actor}</span>
               </span>
             </div>
           ))
