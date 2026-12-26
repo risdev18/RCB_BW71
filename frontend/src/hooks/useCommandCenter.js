@@ -826,7 +826,27 @@ export function useCommandCenter() {
           showToast('All rescue trucks & helicopter dispatched!', 'success');
           return res?.plan;
         }
-        return null;
+        const s = deepClone(mockStateRef.current);
+        const plan = s.plans[planId];
+        if (!plan) return null;
+        plan.allocations.forEach((item) => {
+          if (item.delivery_status === 'allocated') {
+            item.delivery_status = 'in_transit';
+            const v = s.vehicles.find((x) => x.id === item.vehicle_id);
+            if (v) v.status = 'in_transit';
+          }
+        });
+        addMockHistory(
+          s,
+          'delivery_status_changed',
+          `All deliveries in ${plan.id} dispatched (in transit)`,
+          plan.id,
+          'dispatcher'
+        );
+        commitMockState(s);
+        soundEngine.playDispatch();
+        showToast('All rescue trucks & helicopter dispatched!', 'success');
+        return plan;
       } catch (err) {
         showToast(err.message, 'error');
         return null;
@@ -834,7 +854,7 @@ export function useCommandCenter() {
         setIsBusy(false);
       }
     },
-    [mode, api, showToast]
+    [mode, api, commitMockState, showToast]
   );
 
   const deliverAll = useCallback(
@@ -854,7 +874,37 @@ export function useCommandCenter() {
           showToast('Help arrived! Villages updated and vehicles refueled.', 'success');
           return res?.plan;
         }
-        return null;
+        const s = deepClone(mockStateRef.current);
+        const plan = s.plans[planId];
+        if (!plan) return null;
+        plan.allocations.forEach((item) => {
+          if (item.delivery_status !== 'delivered') {
+            item.delivery_status = 'delivered';
+            const sec = s.sectors.find((x) => x.id === item.sector);
+            if (sec) {
+              sec.current_levels[item.resource] += item.amount;
+              sec.historical_received[item.resource] += item.amount;
+            }
+          }
+        });
+        s.vehicles.forEach((v) => {
+          v.status = 'available';
+          v.used_capacity_units = 0;
+          if (v.max_range_km) v.remaining_range_km = v.max_range_km;
+        });
+        recomputeRoutesAndStatuses(s);
+        addMockHistory(
+          s,
+          'delivery_status_changed',
+          `All deliveries in ${plan.id} delivered — vehicles returned & refueled`,
+          plan.id,
+          'dispatcher'
+        );
+        commitMockState(s);
+        fetchPredictions(horizonHours);
+        soundEngine.playSuccess();
+        showToast('Help arrived! Villages updated and vehicles refueled.', 'success');
+        return plan;
       } catch (err) {
         showToast(err.message, 'error');
         return null;
@@ -862,7 +912,7 @@ export function useCommandCenter() {
         setIsBusy(false);
       }
     },
-    [mode, api, fetchPredictions, horizonHours, showToast]
+    [mode, api, commitMockState, fetchPredictions, horizonHours, showToast]
   );
 
   const runSimulation = useCallback(
