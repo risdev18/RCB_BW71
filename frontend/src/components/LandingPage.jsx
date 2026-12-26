@@ -16,6 +16,8 @@ import {
   Zap,
 } from 'lucide-react';
 import aapadvyuhLogo from '../assets/aapadvyuh-logo.png';
+import heroRescue from '../assets/hero-rescue.png';
+import problemRescue from '../assets/problem-rescue.png';
 import { soundEngine } from '../utils/soundEngine';
 
 export function LandingPage({ onLaunchCommandCenter, onRunExample }) {
@@ -61,8 +63,13 @@ export function LandingPage({ onLaunchCommandCenter, onRunExample }) {
       {/* 1. Creamish Top Navbar */}
       <header style={{ position: 'sticky', top: 0, zIndex: 40, background: 'rgba(234, 232, 221, 0.96)', backdropFilter: 'blur(8px)', borderBottom: '1px solid #D5D2C3' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '12px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-          <div style={{ background: '#0D2618', padding: '5px 12px', borderRadius: 8, display: 'inline-flex', alignItems: 'center' }}>
-            <img src={aapadvyuhLogo} alt="AAPADVYUH" style={{ height: 28, width: 'auto', objectFit: 'contain' }} />
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <div style={{ width: 38, height: 38, borderRadius: 10, background: '#133422', display: 'grid', placeItems: 'center', padding: 4, boxShadow: '0 2px 6px rgba(13,38,24,0.18)' }}>
+              <img src={aapadvyuhLogo} alt="AAPADVYUH" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+            </div>
+            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 19, letterSpacing: '0.02em', color: '#0D2618' }}>
+              AAPAD<span style={{ color: '#26B864' }}>VYUH</span>
+            </span>
           </div>
 
           <nav style={{ display: 'flex', alignItems: 'center', gap: 24, fontSize: 13.5, fontWeight: 600, color: '#0D2618' }}>
@@ -129,49 +136,32 @@ export function LandingPage({ onLaunchCommandCenter, onRunExample }) {
           </div>
         </div>
 
-        {/* Curved Rescue Illustration Panel (SVG) */}
-        <div style={{ position: 'relative', borderRadius: '180px 24px 24px 24px', overflow: 'hidden', background: 'linear-gradient(135deg, #CFCBB8 0%, #5B6B58 55%, #183E29 100%)', border: '1px solid #BEB9A6', height: 340, boxShadow: '0 20px 44px rgba(13,38,24,0.16)' }}>
-          <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%' }}>
-            <defs>
-              <linearGradient id="skyMist" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#EAE8DD" stopOpacity="0.92" />
-                <stop offset="60%" stopColor="#8B9985" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#0D2618" stopOpacity="0.88" />
-              </linearGradient>
-            </defs>
-            <rect width="400" height="280" fill="url(#skyMist)" />
-            {/* Distant hills */}
-            <path d="M0 210 Q90 165 180 195 T400 175 L400 280 L0 280 Z" fill="#2A4434" opacity="0.55" />
-            <path d="M0 235 Q130 205 260 225 T400 215 L400 280 L0 280 Z" fill="#133422" opacity="0.85" />
-            {/* Rescue Helicopter */}
-            <g transform="translate(240, 52)">
-              <line x1="-22" y1="0" x2="62" y2="0" stroke="#0D2618" strokeWidth="3" />
-              <ellipse cx="20" cy="14" rx="26" ry="11" fill="#183E29" stroke="#F3F1E8" strokeWidth="1" />
-              <path d="M44 12 L74 8 L78 16 L46 18 Z" fill="#183E29" />
-              <circle cx="76" cy="10" r="6" fill="none" stroke="#0D2618" strokeWidth="1.5" />
-              <line x1="8" y1="26" x2="34" y2="26" stroke="#0D2618" strokeWidth="2.2" />
-            </g>
-            {/* Rescue Responder */}
-            <g transform="translate(155, 118)">
-              <circle cx="24" cy="16" r="11" fill="#3B423D" />
-              <path d="M6 34 Q24 26 42 34 L48 92 L0 92 Z" fill="#D95D24" />
-              <rect x="11" y="38" width="26" height="36" rx="4" fill="#133422" />
-              <rect x="20" y="48" width="8" height="8" fill="#F3F1E8" />
-              <line x1="24" y1="49" x2="24" y2="55" stroke="#DC2626" strokeWidth="2" />
-              <line x1="21" y1="52" x2="27" y2="52" stroke="#DC2626" strokeWidth="2" />
-            </g>
-          </svg>
+        {/* Photographic Rescue Hero Panel blended into #EAE8DD */}
+        <div style={{ position: 'relative', borderRadius: '180px 20px 20px 20px', overflow: 'hidden', height: 360, border: '1px solid #D5D2C3', boxShadow: '0 18px 40px rgba(13,38,24,0.14)' }}>
+          <img
+            src={heroRescue}
+            alt="Rescue responder and helicopter"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'linear-gradient(90deg, rgba(234,232,221,0.55) 0%, rgba(234,232,221,0.08) 38%, transparent 100%)',
+              pointerEvents: 'none',
+            }}
+          />
         </div>
       </section>
 
       {/* 3. Problem Statement */}
       <section style={{ maxWidth: 1200, margin: '0 auto', padding: '18px 24px 36px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 28, alignItems: 'center' }}>
-        <div style={{ background: '#183E29', borderRadius: 12, padding: 20, color: '#F3F1E8', display: 'flex', alignItems: 'center', gap: 16 }}>
-          <Truck size={42} color="#34D378" />
-          <div>
-            <div className="mono" style={{ fontSize: 10, color: '#86EFAC' }}>DISASTER LOGISTICS CHALLENGE</div>
-            <div style={{ fontSize: 15, fontWeight: 700, marginTop: 4 }}>3+ isolated zones competing for limited medicine, water &amp; power.</div>
-          </div>
+        <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid #D5D2C3', height: 190, boxShadow: '0 8px 24px rgba(13,38,24,0.08)' }}>
+          <img
+            src={problemRescue}
+            alt="Rescue team walking through disaster zone"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
         </div>
         <div>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, marginBottom: 8 }}>
