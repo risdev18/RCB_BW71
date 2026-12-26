@@ -15,7 +15,7 @@ import {
   Truck,
   Zap,
 } from 'lucide-react';
-import aapadvyuhLogo from '../assets/aapadvyuh-logo.png';
+import { CrisisCoreLogo } from './CrisisCoreLogo';
 import heroRescue from '../assets/hero-rescue.png';
 import problemRescue from '../assets/problem-rescue.png';
 import { soundEngine } from '../utils/soundEngine';
@@ -63,14 +63,7 @@ export function LandingPage({ onLaunchCommandCenter, onRunExample, depot }) {
       {/* 1. Creamish Top Navbar */}
       <header style={{ position: 'sticky', top: 0, zIndex: 40, background: 'rgba(234, 232, 221, 0.96)', backdropFilter: 'blur(8px)', borderBottom: '1px solid #D5D2C3' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '12px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 10, background: '#133422', display: 'grid', placeItems: 'center', padding: 4, boxShadow: '0 2px 6px rgba(13,38,24,0.18)' }}>
-              <img src={aapadvyuhLogo} alt="AAPADVYUH" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-            </div>
-            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 19, letterSpacing: '0.02em', color: '#0D2618' }}>
-              AAPAD<span style={{ color: '#26B864' }}>VYUH</span>
-            </span>
-          </div>
+          <CrisisCoreLogo darkBg={false} size={36} />
 
           <nav style={{ display: 'flex', alignItems: 'center', gap: 24, fontSize: 13.5, fontWeight: 600, color: '#0D2618' }}>
             <a href="#top" style={{ color: '#0D2618', textDecoration: 'none', borderBottom: '2px solid #26B864', paddingBottom: 3 }}>Overview</a>
@@ -338,7 +331,7 @@ export function LandingPage({ onLaunchCommandCenter, onRunExample, depot }) {
         </button>
 
         <div style={{ maxWidth: 1200, margin: '0 auto', paddingTop: 16, borderTop: '1px solid #27573C', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, fontSize: 12, color: '#9BB0A3' }}>
-          <img src={aapadvyuhLogo} alt="AAPADVYUH" style={{ height: 24, width: 'auto' }} />
+          <CrisisCoreLogo darkBg={true} size={28} />
           <span>Built for a world where every resource matters · Simulated decision-support platform.</span>
         </div>
       </footer>

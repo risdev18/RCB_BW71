@@ -11,7 +11,7 @@ export function ProjectGuideModal({ open, onClose, onLaunchCommandCenter }) {
             <BookOpen size={17} color="#E66B35" />
             <div>
               <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15 }}>
-                AAPADVYUH — Project Guide
+                CRISISCORE — Project Guide
               </div>
               <div className="mono" style={{ fontSize: 9.5, color: '#9AA29D' }}>
                 OPTIONAL 2–3 MINUTE READ · REAL IMPLEMENTED ARCHITECTURE

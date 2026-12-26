@@ -7,7 +7,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { NAV_ITEMS } from '../config/env';
-import aapadvyuhLogo from '../assets/aapadvyuh-logo.png';
+import { CrisisCoreLogo } from './CrisisCoreLogo';
 
 const ICON_MAP = {
   overview: LayoutGrid,
@@ -53,11 +53,7 @@ export function Sidebar({
         }}
         title="Back to Home"
       >
-        <img
-          src={aapadvyuhLogo}
-          alt="AAPADVYUH"
-          style={{ width: '100%', maxWidth: 184, height: 'auto', objectFit: 'contain', display: 'block' }}
-        />
+        <CrisisCoreLogo darkBg={true} size={32} />
         <div className="brand-sub" style={{ paddingLeft: 2 }}>
           Raigad District (Simulated)
         </div>

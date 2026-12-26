@@ -48,7 +48,7 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
           </button>
         )}
         <div>
-          <h1>AAPADVYUH — Rescue Mission Control</h1>
+          <h1>CRISISCORE — Rescue Mission Control</h1>
           <div className="sub">Raigad District (Simulated) · Human-approved AI rescue plans</div>
         </div>
       </div>
