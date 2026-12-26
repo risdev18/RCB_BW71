@@ -14,9 +14,9 @@
   --border-strong: #BEB9A6;
   --border-dark: #27573C;
 
-  --text-primary: #0D2618;
-  --text-secondary: #43574A;
-  --text-muted: #65786C;
+  --text-primary: #091B11;
+  --text-secondary: #223B2D;
+  --text-muted: #43574A;
   --text-on-dark: #F3F1E8;
 
   --signal-orange: #26B864;
@@ -29,7 +29,7 @@
   --critical: #DC2626;
   --critical-soft: rgba(220, 38, 38, 0.12);
 
-  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-display: 'Chakra Petch', 'Archivo Black', 'Plus Jakarta Sans', sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
@@ -57,8 +57,13 @@ html, body, #root {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
+  font-weight: 700;
   margin: 0;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
+}
+body {
+  font-weight: 500;
 }
 
 .mono {
