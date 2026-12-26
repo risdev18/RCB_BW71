@@ -344,10 +344,17 @@ body {
   }
 }
 
+.sidebar-wrap {
+  background: #1B2124;
+  border-right: 2px solid #13181A;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 .sidebar {
   background: #1B2124;
   color: var(--text-on-dark);
-  border-right: 2px solid #13181A;
   box-shadow: 4px 0 18px rgba(32, 38, 41, 0.08);
   padding: 18px 14px;
   display: flex;
@@ -355,7 +362,8 @@ body {
   gap: 14px;
   position: sticky;
   top: 0;
-  height: 100vh;
+  min-height: 100vh;
+  max-height: 100vh;
   overflow-y: auto;
 }
 @media (max-width: 960px) {
