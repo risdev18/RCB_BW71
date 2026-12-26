@@ -44,8 +44,11 @@ export function KpiCards({ sectors, depot, mode }) {
   const mostUrgent = sectors.find((s) => s.status === 'critical') || sectors[0] || null;
 
   const medAvail = depot ? depot.available.medical : 0;
+  const medInit = depot ? Math.max(1, depot.initial?.medical ?? 115) : 115;
   const waterAvail = depot ? depot.available.water : 0;
+  const waterInit = depot ? Math.max(1, depot.initial?.water ?? 2200) : 2200;
   const powerAvail = depot ? depot.available.power : 0;
+  const powerInit = depot ? Math.max(1, depot.initial?.power ?? 410) : 410;
   const isDemo = mode === 'mock';
 
   return (
@@ -56,13 +59,13 @@ export function KpiCards({ sectors, depot, mode }) {
           <AlertTriangle size={16} color="#DC2626" />
         </div>
         <div className="stat-body">
-          <div>
+          <div style={{ width: '100%' }}>
             <div className="stat-number critical">
-              <CountUpNumber value={needHelpCount} suffix=" villages need help" />
+              <CountUpNumber value={needHelpCount} suffix=" villages" />
             </div>
             <div className="stat-meta">
               {mostUrgent ? `Most urgent: ${mostUrgent.name}` : 'Checking villages...'}
-              {isDemo ? ' · Example data' : ''}
+              {isDemo ? ' · Demo' : ''}
             </div>
           </div>
         </div>
@@ -74,12 +77,15 @@ export function KpiCards({ sectors, depot, mode }) {
           <HeartPulse size={16} color="#16A34A" />
         </div>
         <div className="stat-body">
-          <div>
+          <div style={{ width: '100%' }}>
             <div className="stat-number">
               <CountUpNumber value={medAvail} suffix=" kits" />
             </div>
+            <div className="inv-bar" style={{ marginTop: 6, marginBottom: 4 }}>
+              <span style={{ width: `${Math.min(100, Math.round((medAvail / medInit) * 100))}%`, background: '#16A34A' }} />
+            </div>
             <div className="stat-meta">
-              For people who are sick{isDemo ? ' · Example' : ''}
+              {Math.round((medAvail / medInit) * 100)}% of {medInit} kits{isDemo ? ' · Demo' : ''}
             </div>
           </div>
         </div>
@@ -91,12 +97,15 @@ export function KpiCards({ sectors, depot, mode }) {
           <Droplets size={16} color="#16A34A" />
         </div>
         <div className="stat-body">
-          <div>
+          <div style={{ width: '100%' }}>
             <div className="stat-number">
-              <CountUpNumber value={waterAvail} suffix=" litres" />
+              <CountUpNumber value={waterAvail} suffix=" L" />
+            </div>
+            <div className="inv-bar" style={{ marginTop: 6, marginBottom: 4 }}>
+              <span style={{ width: `${Math.min(100, Math.round((waterAvail / waterInit) * 100))}%`, background: '#2563EB' }} />
             </div>
             <div className="stat-meta">
-              Safe drinking water{isDemo ? ' · Example' : ''}
+              {Math.round((waterAvail / waterInit) * 100)}% of {waterInit.toLocaleString()} L{isDemo ? ' · Demo' : ''}
             </div>
           </div>
         </div>
@@ -108,12 +117,15 @@ export function KpiCards({ sectors, depot, mode }) {
           <Zap size={16} color="#D97706" />
         </div>
         <div className="stat-body">
-          <div>
+          <div style={{ width: '100%' }}>
             <div className="stat-number">
               <CountUpNumber value={powerAvail} suffix=" units" />
             </div>
+            <div className="inv-bar" style={{ marginTop: 6, marginBottom: 4 }}>
+              <span style={{ width: `${Math.min(100, Math.round((powerAvail / powerInit) * 100))}%`, background: '#D97706' }} />
+            </div>
             <div className="stat-meta">
-              Emergency power{isDemo ? ' · Example' : ''}
+              {Math.round((powerAvail / powerInit) * 100)}% of {powerInit} units{isDemo ? ' · Demo' : ''}
             </div>
           </div>
         </div>

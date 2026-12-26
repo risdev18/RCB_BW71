@@ -345,16 +345,19 @@ export function TacticalMap({
         <div className="map-legend">
           <div className="legend-pill">
             <span className="legend-item">
+              <i className="legend-dot" style={{ background: '#075B38', borderRadius: 2 }} /> Depot
+            </span>
+            <span className="legend-item">
               <i className="legend-dot" style={{ background: '#16A34A' }} /> Safe
             </span>
             <span className="legend-item">
-              <i className="legend-dot" style={{ background: '#EA580C' }} /> Warning
+              <i className="legend-dot" style={{ background: '#EA580C' }} /> Soon
             </span>
             <span className="legend-item">
-              <i className="legend-dot" style={{ background: '#DC2626' }} /> Dangerous
+              <i className="legend-dot" style={{ background: '#DC2626' }} /> Urgent
             </span>
             <span className="legend-item">
-              <i className="legend-line" style={{ background: '#2563EB' }} /> Delivery route
+              <i className="legend-line" style={{ background: '#16A34A' }} /> Active route
             </span>
             <span className="legend-item">
               <i className="legend-line" style={{ background: '#DC2626' }} /> Blocked road
