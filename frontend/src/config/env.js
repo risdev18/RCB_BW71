@@ -1,9 +1,20 @@
 // Environment configuration for ResilientEdge AI frontend.
 // Defaults to mock simulation mode until VITE_USE_MOCK="false" is configured.
 
+const isBrowser = typeof window !== 'undefined';
+const isLocalDev = !isBrowser || ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const originApi = isBrowser ? window.location.origin : 'http://localhost:8000';
+const originWs = isBrowser
+  ? `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws`
+  : 'ws://localhost:8000/ws';
+
 export const ENV = {
-  API_BASE_URL: (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, ''),
-  WS_URL: import.meta.env.VITE_WS_URL || 'ws://localhost:8000/ws',
+  API_BASE_URL: (
+    isLocalDev
+      ? import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+      : originApi
+  ).replace(/\/$/, ''),
+  WS_URL: isLocalDev ? import.meta.env.VITE_WS_URL || 'ws://localhost:8000/ws' : originWs,
   USE_MOCK_DEFAULT: String(import.meta.env.VITE_USE_MOCK ?? 'true').toLowerCase() !== 'false',
 };
 

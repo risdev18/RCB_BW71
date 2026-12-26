@@ -75,8 +75,8 @@ export function DeliveryPlanPage({
         <div className="panel-head" style={{ flexWrap: 'wrap', gap: 10 }}>
           <div>
             <h3 style={{ fontSize: 16 }}>Delivery Plan</h3>
-            <div style={{ fontSize: 12.5, color: '#94A3B8' }}>
-              Status: <strong style={{ color: allDelivered ? '#22C55E' : '#F8FAFC' }}>{statusText}</strong>
+            <div style={{ fontSize: 12.5, color: '#4B5D52' }}>
+              Status: <strong style={{ color: allDelivered ? '#15803D' : '#112D1E' }}>{statusText}</strong>
               {currentPlan && !isEmpty && <> · {currentPlan.metrics.overall_fulfillment_pct}% needs met</>}
             </div>
           </div>

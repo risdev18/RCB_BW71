@@ -39,8 +39,9 @@ export function GuidedDemoBar({
         soundEngine.playDispatch();
       } else if (idx === 2) {
         if (cc.currentPlan?.status === 'pending_approval' && cc.currentPlan.allocations.length > 0) {
-          const approved = await cc.approvePlan(cc.currentPlan.id, '60s Guided Demo Approval');
-          if (approved) await cc.dispatchAll(approved.id);
+          const planId = cc.currentPlan.id;
+          const ok = await cc.approvePlan(planId, '60s Guided Demo Approval');
+          if (ok) await cc.dispatchAll(planId);
         }
       } else if (idx === 3) {
         if (onTriggerRoadFlash) onTriggerRoadFlash();
@@ -54,8 +55,9 @@ export function GuidedDemoBar({
         });
       } else if (idx === 5) {
         if (cc.currentPlan?.status === 'pending_approval' && cc.currentPlan.allocations.length > 0) {
-          const approved = await cc.approvePlan(cc.currentPlan.id, '60s Demo Re-plan Approval');
-          if (approved) await cc.deliverAll(approved.id);
+          const planId = cc.currentPlan.id;
+          const ok = await cc.approvePlan(planId, '60s Demo Re-plan Approval');
+          if (ok) await cc.deliverAll(planId);
         }
       }
     } finally {
