@@ -5,25 +5,25 @@
    ========================================================================== */
 
 :root {
-  --bg-ivory: #F5F4EE;
-  --bg-ivory-soft: #ECEAE0;
-  --bg-white: #FFFFFF;
-  --bg-graphite: #112D1E;
-  --bg-graphite-elevated: #193D2A;
-  --border-warm: #DCD9CC;
-  --border-strong: #C4C0B0;
-  --border-dark: #254D38;
+  --bg-ivory: #EAE8DD;
+  --bg-ivory-soft: #E0DDD0;
+  --bg-white: #F3F1E8;
+  --bg-graphite: #0D2618;
+  --bg-graphite-elevated: #183E29;
+  --border-warm: #D5D2C3;
+  --border-strong: #BEB9A6;
+  --border-dark: #27573C;
 
-  --text-primary: #112D1E;
-  --text-secondary: #4B5D52;
-  --text-muted: #6C7D73;
-  --text-on-dark: #F5F4EE;
+  --text-primary: #0D2618;
+  --text-secondary: #43574A;
+  --text-muted: #65786C;
+  --text-on-dark: #F3F1E8;
 
-  --signal-orange: #16A34A;
-  --signal-orange-hover: #15803D;
-  --signal-orange-soft: rgba(22, 163, 74, 0.14);
-  --sage: #22C55E;
-  --sage-soft: rgba(34, 197, 94, 0.15);
+  --signal-orange: #26B864;
+  --signal-orange-hover: #1E9B52;
+  --signal-orange-soft: rgba(38, 184, 100, 0.15);
+  --sage: #34D378;
+  --sage-soft: rgba(52, 211, 120, 0.16);
   --amber: #D97706;
   --amber-soft: rgba(217, 119, 6, 0.14);
   --critical: #DC2626;
@@ -33,9 +33,9 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --shadow-sm: 0 2px 6px rgba(17, 45, 30, 0.06);
-  --shadow-md: 0 8px 24px rgba(17, 45, 30, 0.09);
-  --shadow-lg: 0 16px 40px rgba(17, 45, 30, 0.14);
+  --shadow-sm: 0 2px 6px rgba(13, 38, 24, 0.06);
+  --shadow-md: 0 8px 24px rgba(13, 38, 24, 0.1);
+  --shadow-lg: 0 16px 40px rgba(13, 38, 24, 0.15);
 }
 
 *, *::before, *::after {
@@ -1604,45 +1604,45 @@ h1, h2, h3, h4 {
 }
 
 
-/* === Forest Green & Cream Theme Overrides + Card Bounce Animations === */
+/* === Creamish (#EAE8DD / #F3F1E8) & Deep Pine (#0D2618) Theme Overrides === */
 .panel-head {
-  background: #FAF9F5 !important;
-  border-bottom-color: #DCD9CC !important;
+  background: #EAE8DD !important;
+  border-bottom-color: #D5D2C3 !important;
 }
 .panel-head h3, .topbar-left h1, .stat-number, .rec-sector, .sd-title, .sd-metric-val {
-  color: #112D1E !important;
+  color: #0D2618 !important;
 }
 .topbar {
-  background: rgba(250, 249, 245, 0.95) !important;
-  border-bottom-color: #DCD9CC !important;
+  background: rgba(234, 232, 221, 0.96) !important;
+  border-bottom-color: #D5D2C3 !important;
 }
 .status-chip {
-  background: #FFFFFF !important;
-  border-color: #DCD9CC !important;
-  color: #112D1E !important;
+  background: #F3F1E8 !important;
+  border-color: #D5D2C3 !important;
+  color: #0D2618 !important;
 }
 .sector-detail-bar {
-  background: #FAF9F5 !important;
-  border-top-color: #DCD9CC !important;
+  background: #EAE8DD !important;
+  border-top-color: #D5D2C3 !important;
 }
 .sector-table th {
-  background: #FAF9F5 !important;
-  color: #4B5D52 !important;
+  background: #EAE8DD !important;
+  color: #43574A !important;
 }
 .sector-table td {
-  color: #112D1E !important;
+  color: #0D2618 !important;
 }
 .sector-table tr:hover td {
-  background: #F0EFE8 !important;
+  background: #E5E2D4 !important;
 }
 .btn-outline {
-  background: #FFFFFF !important;
-  color: #112D1E !important;
-  border-color: #C4C0B0 !important;
+  background: #F3F1E8 !important;
+  color: #0D2618 !important;
+  border-color: #BEB9A6 !important;
 }
 .btn-outline:hover:not(:disabled) {
-  background: #F5F4EE !important;
-  border-color: #16A34A !important;
+  background: #E5E2D4 !important;
+  border-color: #26B864 !important;
 }
 .btn-primary:hover:not(:disabled), .btn-outline:hover:not(:disabled) {
   transform: translateY(-1px) scale(1.015);

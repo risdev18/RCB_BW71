@@ -63,12 +63,13 @@ export default function App() {
       <>
         <LandingPage
           onLaunchCommandCenter={() => setView('command')}
-          onOpenGuide={() => setGuideOpen(true)}
-          onRunExample={() =>
-            cc.runSimulation({
-              name: '3-Village Disaster Example (Simulated)',
-              threat_updates: [],
-            })
+          onRunExample={(payload) =>
+            cc.runSimulation(
+              payload || {
+                name: '3-Village Disaster Example (Simulated)',
+                threat_updates: [],
+              }
+            )
           }
         />
         <ProjectGuideModal
