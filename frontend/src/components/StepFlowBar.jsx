@@ -28,7 +28,7 @@ export function StepFlowBar({ currentPlan, activeNav, onNavigate }) {
     { num: 2, label: 'Make plan', target: 'overview' },
     { num: 3, label: 'Check reasons', target: 'plan' },
     { num: 4, label: 'Approve', target: 'plan' },
-    { num: 5, label: 'Track delivery', target: 'plan' },
+    { num: 5, label: 'Track delivery', target: 'plan', scrollTarget: 'delivery-tracking-section' },
   ];
 
   return (
@@ -47,7 +47,7 @@ export function StepFlowBar({ currentPlan, activeNav, onNavigate }) {
           <button
             key={s.num}
             type="button"
-            onClick={() => onNavigate(s.target)}
+            onClick={() => onNavigate(s.target, s.scrollTarget)}
             style={{
               display: 'flex',
               alignItems: 'center',

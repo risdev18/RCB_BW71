@@ -368,6 +368,80 @@ export function DeliveryPlanPage({
         </section>
       )}
 
+      {/* Live Delivery Tracking Section */}
+      <section className="panel" id="delivery-tracking-section">
+        <div className="panel-head" style={{ flexWrap: 'wrap', gap: 10 }}>
+          <div>
+            <h3 style={{ fontSize: 15 }}>Live Delivery Tracking</h3>
+            <div style={{ fontSize: 12, color: '#4B5D52' }}>
+              {isEmpty
+                ? 'No delivery plan yet — click "Make AI Plan" above to start.'
+                : isPending
+                  ? 'Plan is waiting for approval — click "Approve" above to unlock vehicle dispatch.'
+                  : `${allocations.filter((a) => a.delivery_status === 'allocated').length} waiting · ${allocations.filter((a) => a.delivery_status === 'in_transit').length} on the way · ${allocations.filter((a) => a.delivery_status === 'delivered').length} delivered`}
+            </div>
+          </div>
+          {isPending && !isEmpty && (
+            <button
+              type="button"
+              className="btn-primary"
+              style={{ background: '#22C55E', borderColor: '#22C55E', padding: '6px 14px', fontSize: 12 }}
+              disabled={isBusy}
+              onClick={() => onApprove(currentPlan.id)}
+            >
+              <Check size={13} /> Approve &amp; Unlock Dispatch
+            </button>
+          )}
+        </div>
+        {!isEmpty && (
+          <div className="panel-body" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10 }}>
+            {villageRows.map((row) => {
+              const st = row.statuses.has('delivered')
+                ? { label: 'Delivered', bg: '#DCFCE7', border: '#16834F', color: '#073F2B' }
+                : row.statuses.has('in_transit')
+                  ? { label: 'On the way', bg: '#DBEAFE', border: '#2563EB', color: '#1E3A8A' }
+                  : { label: isPending ? 'Waiting approval' : 'Ready to dispatch', bg: '#FEF3C7', border: '#D97706', color: '#78350F' };
+              return (
+                <div
+                  key={row.sector}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 8,
+                    background: '#FAF9F5',
+                    border: '1px solid #DCD9CC',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 12.5, color: '#112D1E' }}>{row.sector_name}</div>
+                    <div style={{ fontSize: 11.5, color: '#4B5D52' }}>
+                      {[...row.vehicles].join(', ')} · {Math.round(row.eta)} min ETA
+                    </div>
+                  </div>
+                  <span
+                    style={{
+                      padding: '3px 9px',
+                      borderRadius: 999,
+                      fontSize: 11,
+                      fontWeight: 700,
+                      background: st.bg,
+                      border: `1px solid ${st.border}`,
+                      color: st.color,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {st.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       <div className="lower-grid">
         <InventoryPanel depot={depot} currentPlan={currentPlan} />
         <FleetPanel vehicles={vehicles} routes={routes} />

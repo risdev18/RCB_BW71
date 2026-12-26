@@ -35,11 +35,20 @@ export default function App() {
   const [demoPaused, setDemoPaused] = useState(false);
   const [demoStepIdx, setDemoStepIdx] = useState(0);
 
-  const handleSelectNav = (itemOrId) => {
+  const handleSelectNav = (itemOrId, scrollTargetId = null) => {
     const id = typeof itemOrId === 'string' ? itemOrId : itemOrId.id;
     setActiveNav(id);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scrollTargetId) {
+      window.setTimeout(() => {
+        const el = document.getElementById(scrollTargetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 90);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleMakePlanWithRadar = async (trigger = 'command_center_button') => {
