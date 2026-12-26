@@ -266,6 +266,8 @@ class SimulationEngine:
 
     def commit_approved_plan_stock(self, plan: AllocationPlan) -> None:
         """Reserve depot stock and vehicle capacity/range when a plan is approved or modified."""
+        for v in self.vehicles.values():
+            v.used_capacity_units = 0
         for item in plan.allocations:
             if item.resource == ResourceType.MEDICAL:
                 if self.depot.available.medical < item.amount:

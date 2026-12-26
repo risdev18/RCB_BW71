@@ -100,7 +100,6 @@ export function Sidebar({
           />
           <div style={{ minWidth: 0, flex: 1 }}>
             <div className="secure-title">{connText}</div>
-            <div className="secure-sub">Click to switch mode</div>
           </div>
         </button>
       </div>

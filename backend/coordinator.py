@@ -45,9 +45,9 @@ class CentralDecisionCoordinator:
             "water": engine.depot.available.water,
             "power": engine.depot.available.power,
         }
+        # Plan using each vehicle's trip capacity (vehicles return & refuel between waves)
         vehicle_remaining_cap: dict[str, int] = {
-            v.id: max(0, v.max_capacity_units - v.used_capacity_units)
-            for v in engine.vehicles.values()
+            v.id: v.max_capacity_units for v in engine.vehicles.values()
         }
 
         rejected_log: list[str] = []
