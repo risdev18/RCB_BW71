@@ -1793,6 +1793,136 @@ body {
   transform: scale(0.98);
 }
 
+/* === Landing Page & Micro-Interaction Animations === */
+@keyframes ccFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ccHeroFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes ccLivePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 131, 79, 0.55); transform: scale(1); }
+  50% { box-shadow: 0 0 0 6px rgba(22, 131, 79, 0); transform: scale(1.12); }
+}
+@keyframes ccCritPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+  50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+}
+@keyframes ccHighPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+  50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0); }
+}
+@keyframes ccModPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 120, 0.35); }
+  50% { box-shadow: 0 0 0 4px rgba(52, 211, 120, 0); }
+}
+@keyframes ccZoneGlow {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.14); opacity: 1; }
+}
+@keyframes ccScaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.cc-hero-fade { animation: ccFadeUp 0.55s ease both; }
+.cc-hero-cta-1 { animation: ccFadeUp 0.55s 0.12s ease both; }
+.cc-hero-cta-2 { animation: ccFadeUp 0.55s 0.22s ease both; }
+.cc-hero-float { animation: ccHeroFloat 5.5s ease-in-out infinite; }
+.cc-live-dot { animation: ccLivePulse 2s ease-in-out infinite; }
+
+.cc-nav-link {
+  position: relative;
+  transition: color 0.18s ease;
+}
+.cc-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 0;
+  height: 2px;
+  background: #075B38;
+  transition: width 0.22s ease;
+}
+.cc-nav-link:hover::after { width: 100%; }
+.cc-nav-link:hover { color: #073F2B !important; }
+
+.cc-cta-btn {
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+.cc-cta-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(52, 211, 120, 0.36) !important;
+}
+.cc-cta-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.cc-resource-pill {
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.cc-resource-pill:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(7, 63, 43, 0.12);
+  border-color: #16834F !important;
+}
+
+.cc-badge-critical { animation: ccCritPulse 1.7s ease-in-out infinite; }
+.cc-badge-high { animation: ccHighPulse 2.3s ease-in-out infinite; }
+.cc-badge-moderate { animation: ccModPulse 3s ease-in-out infinite; }
+
+.cc-zone-circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ccZoneGlow 2.4s ease-in-out infinite;
+}
+
+.cc-step-card {
+  animation: ccFadeUp 0.5s ease both;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+.cc-step-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(13, 38, 24, 0.12);
+}
+.cc-step-card .cc-step-icon {
+  transition: transform 0.2s ease;
+}
+.cc-step-card:hover .cc-step-icon {
+  transform: scale(1.14);
+}
+
+.cc-why-card {
+  animation: ccFadeUp 0.5s ease both;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+.cc-why-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(13, 38, 24, 0.1);
+}
+.cc-why-card .cc-why-icon {
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.cc-why-card:hover .cc-why-icon {
+  transform: scale(1.16);
+  color: #075B38 !important;
+}
+
+.cc-sim-result-in {
+  animation: ccScaleIn 0.32s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-hero-fade, .cc-hero-cta-1, .cc-hero-cta-2, .cc-hero-float,
+  .cc-live-dot, .cc-badge-critical, .cc-badge-high, .cc-badge-moderate,
+  .cc-zone-circle, .cc-step-card, .cc-why-card, .cc-sim-result-in {
+    animation: none !important;
+  }
+}
+
 
 /* Cream & Forest Green map HUD + scrollbar fixes */
 .legend-pill, .map-chip, .map-tools button, .marker-label {
