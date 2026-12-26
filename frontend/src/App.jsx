@@ -327,6 +327,7 @@ export default function App() {
                   onApprove={cc.approvePlan}
                   onOpenModify={() => setModifyOpen(true)}
                   onOpenReject={() => setRejectOpen(true)}
+                  onAdvanceDelivery={cc.advanceDelivery}
                   onDispatchAll={cc.dispatchAll}
                   onDeliverAll={cc.deliverAll}
                 />

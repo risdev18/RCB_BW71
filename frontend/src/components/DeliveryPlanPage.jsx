@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Check, CheckCircle2, Edit3, RefreshCw, Truck, XCircle } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Edit3, RefreshCw, ShieldAlert, Truck, XCircle } from 'lucide-react';
 import { RESOURCE_UNITS } from '../config/env';
 import { InventoryPanel } from './InventoryPanel';
 import { FleetPanel } from './FleetDeliveryPanels';
+import { soundEngine } from '../utils/soundEngine';
 
 export function DeliveryPlanPage({
   currentPlan,
@@ -15,10 +16,13 @@ export function DeliveryPlanPage({
   onApprove,
   onOpenModify,
   onOpenReject,
+  onAdvanceDelivery,
   onDispatchAll,
   onDeliverAll,
 }) {
   const [showFairDetails, setShowFairDetails] = useState(false);
+  const [selectedSectors, setSelectedSectors] = useState({});
+  const [roadJamAlert, setRoadJamAlert] = useState(null); // null | { sectorName, cleared: bool }
 
   const allocations = currentPlan?.allocations || [];
   const isEmpty = !currentPlan || allocations.length === 0;
@@ -53,6 +57,42 @@ export function DeliveryPlanPage({
   const hasWaiting = allocations.some((a) => a.delivery_status === 'allocated');
   const hasInTransit = allocations.some((a) => a.delivery_status === 'in_transit');
   const allDelivered = allocations.length > 0 && allocations.every((a) => a.delivery_status === 'delivered');
+
+  const toggleSectorSelect = (secId) => {
+    setSelectedSectors((prev) => ({
+      ...prev,
+      [secId]: prev[secId] === false ? true : false,
+    }));
+  };
+
+  const selectedWaitingAllocs = allocations.filter(
+    (a) => a.delivery_status === 'allocated' && selectedSectors[a.sector] !== false
+  );
+
+  const handleDispatchSelected = async () => {
+    if (!onAdvanceDelivery || selectedWaitingAllocs.length === 0) return;
+    for (const item of selectedWaitingAllocs) {
+      await onAdvanceDelivery(item.id);
+    }
+    soundEngine.playDispatch();
+  };
+
+  const handleDeliverWithJamCheck = async () => {
+    // Trigger a realistic simulated mid-route road jam incident once per plan if not yet cleared
+    if (!roadJamAlert && villageRows.length > 0) {
+      const targetVillage = villageRows[0].sector_name;
+      soundEngine.playAlertSiren();
+      setRoadJamAlert({ sectorName: targetVillage, cleared: false });
+      return;
+    }
+    await onDeliverAll(currentPlan.id);
+  };
+
+  const handleNotifyMunicipalAndClear = async () => {
+    soundEngine.playSuccess();
+    setRoadJamAlert((prev) => (prev ? { ...prev, cleared: true } : null));
+    await onDeliverAll(currentPlan.id);
+  };
 
   const statusText = !currentPlan
     ? 'No plan yet'
@@ -101,17 +141,28 @@ export function DeliveryPlanPage({
               <XCircle size={13} /> Reject
             </button>
             {isApproved && hasWaiting && (
-              <button type="button" className="btn-primary" disabled={isBusy} onClick={() => onDispatchAll(currentPlan.id)}>
-                <Truck size={14} /> Dispatch All
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn-outline"
+                  disabled={isBusy || selectedWaitingAllocs.length === 0}
+                  onClick={handleDispatchSelected}
+                  title="Dispatch only the checked villages"
+                >
+                  <Truck size={14} /> Dispatch Selected ({selectedWaitingAllocs.length})
+                </button>
+                <button type="button" className="btn-primary" disabled={isBusy} onClick={() => onDispatchAll(currentPlan.id)}>
+                  <Truck size={14} /> Dispatch All
+                </button>
+              </>
             )}
             {isApproved && (hasWaiting || hasInTransit) && (
               <button
                 type="button"
                 className="btn-primary"
-                style={{ background: '#16A34A', borderColor: '#16A34A' }}
+                style={{ background: '#075B38', borderColor: '#075B38' }}
                 disabled={isBusy}
-                onClick={() => onDeliverAll(currentPlan.id)}
+                onClick={handleDeliverWithJamCheck}
               >
                 <CheckCircle2 size={14} /> Mark All Delivered
               </button>
@@ -120,9 +171,51 @@ export function DeliveryPlanPage({
         </div>
 
         <div className="panel-body">
+          {roadJamAlert && !roadJamAlert.cleared && (
+            <div
+              style={{
+                marginBottom: 12,
+                padding: '12px 14px',
+                borderRadius: 8,
+                background: '#FEF3C7',
+                border: '1.5px solid #D97706',
+                color: '#78350F',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 12,
+                flexWrap: 'wrap',
+              }}
+              role="alert"
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <AlertTriangle size={20} color="#D97706" style={{ flexShrink: 0 }} />
+                <div style={{ fontSize: 12.5 }}>
+                  <strong>Road Jam Alert (Simulated):</strong> Medicine &amp; supply convoy from{' '}
+                  <strong>Panvel Depot</strong> to <strong>{roadJamAlert.sectorName}</strong> is delayed by a road jam.
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ background: '#D97706', borderColor: '#B45309', padding: '7px 14px', fontSize: 12 }}
+                disabled={isBusy}
+                onClick={handleNotifyMunicipalAndClear}
+              >
+                <ShieldAlert size={14} /> Notify Municipal &amp; Clear Road
+              </button>
+            </div>
+          )}
+
+          {roadJamAlert?.cleared && allDelivered && (
+            <div style={{ marginBottom: 12, padding: '10px 14px', borderRadius: 8, background: '#DCFCE7', border: '1px solid #16834F', color: '#073F2B', fontWeight: 600, fontSize: 12.5 }}>
+              Municipal Clearance Sent (Simulated): Road to {roadJamAlert.sectorName} cleared! All deliveries completed.
+            </div>
+          )}
+
           {allDelivered && (
-            <div style={{ marginBottom: 12, padding: 14, borderRadius: 8, background: 'rgba(34,197,94,0.16)', border: '1px solid #22C55E', color: '#86EFAC', fontWeight: 600 }}>
-              Help arrived! Supplies delivered to {villageRows.length} villages, reaching {fcfs?.ai_people_reached?.toLocaleString() || '72,900'} people. Vehicles have returned and refueled.
+            <div style={{ marginBottom: 12, padding: 14, borderRadius: 8, background: '#DCFCE7', border: '1.5px solid #16834F', color: '#073F2B', fontWeight: 700, fontSize: 13 }}>
+              Help arrived! Supplies delivered to {villageRows.length} villages, reaching {fcfs?.ai_people_reached?.toLocaleString() || '78,200'} people. Vehicles have returned and refueled.
             </div>
           )}
 
@@ -146,8 +239,9 @@ export function DeliveryPlanPage({
               <table className="sector-table">
                 <thead>
                   <tr>
+                    <th style={{ width: 34 }}>Send</th>
                     <th>Village</th>
-                    <th>Send</th>
+                    <th>Supplies</th>
                     <th>Vehicle</th>
                     <th>ETA</th>
                     <th>Status</th>
@@ -167,9 +261,20 @@ export function DeliveryPlanPage({
                         : isApproved
                           ? 'Approved'
                           : 'Waiting for approval';
+                    const isChecked = selectedSectors[row.sector] !== false;
 
                     return (
                       <tr key={row.sector}>
+                        <td>
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${row.sector_name} for dispatch`}
+                            checked={isChecked}
+                            disabled={rowStatus === 'Delivered' || rowStatus === 'On the way'}
+                            onChange={() => toggleSectorSelect(row.sector)}
+                            style={{ accentColor: '#075B38', cursor: 'pointer', width: 15, height: 15 }}
+                          />
+                        </td>
                         <td style={{ fontWeight: 700 }}>{row.sector_name}</td>
                         <td className="mono" style={{ color: '#15803D', fontWeight: 600 }}>{sendParts.join(' · ')}</td>
                         <td className="mono">{Array.from(row.vehicles).join(', ')}</td>
