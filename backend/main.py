@@ -362,17 +362,23 @@ async def modify_plan(plan_id: str, req: PlanModifyRequest) -> dict:
 @app.post("/simulate")
 def simulate_what_if(req: SimulateRequest) -> dict:
     """Run a non-destructive What-If scenario simulation with before/after comparison."""
-    # If depot stock was already 100% committed by approved plans, simulate from a fresh reset baseline
-    # so What-If always demonstrates meaningful Before vs After trade-offs instead of 0.0% -> 0.0%.
+    # If depot stock was exhausted or no vehicles are available (e.g. mid-delivery),
+    # simulate from a fresh reset baseline so What-If always shows meaningful Before vs After numbers.
     stock_exhausted = (
         engine.depot.available.medical + engine.depot.available.water + engine.depot.available.power
     ) == 0
-    if stock_exhausted:
+    any_vehicle_available = any(
+        v.status.value == "available" for v in engine.vehicles.values()
+    )
+    if stock_exhausted or not any_vehicle_available:
         base_engine = SimulationEngine(seed=engine.seed)
     else:
         base_engine = engine.clone()
 
     baseline_plan = coordinator.generate_plan(base_engine, trigger="simulation_baseline")
+    if not baseline_plan.allocations:
+        base_engine = SimulationEngine(seed=engine.seed)
+        baseline_plan = coordinator.generate_plan(base_engine, trigger="simulation_baseline")
     sim_engine = base_engine.clone()
     if req.depot_stock_delta:
         sim_engine.depot.available.medical = max(

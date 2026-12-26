@@ -112,10 +112,10 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
                 top: 40,
                 width: 340,
                 maxWidth: '90vw',
-                background: '#152036',
-                border: '1px solid #324668',
-                borderRadius: 8,
-                boxShadow: '0 16px 36px rgba(0,0,0,0.5)',
+                background: '#FFFFFF',
+                border: '1.5px solid #DCD9CC',
+                borderRadius: 10,
+                boxShadow: '0 16px 36px rgba(17, 45, 30, 0.18)',
                 zIndex: 100,
                 overflow: 'hidden',
               }}
@@ -123,11 +123,11 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
               <div
                 style={{
                   padding: '10px 12px',
-                  borderBottom: '1px solid #24334D',
+                  borderBottom: '1px solid #DCD9CC',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  background: '#0B1220',
+                  background: '#073F2B',
                   color: '#FFFFFF',
                 }}
               >
