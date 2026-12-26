@@ -644,13 +644,28 @@ export function generatePlan(state, trigger = 'manual_allocation', weights = DEF
 }
 
 export function simulateScenario(liveState, request) {
-  const baseline = generatePlan(liveState, 'simulation_baseline', DEFAULT_WEIGHTS);
+  const stockExhausted =
+    (liveState.depot.available.medical || 0) +
+      (liveState.depot.available.water || 0) +
+      (liveState.depot.available.power || 0) ===
+    0;
+  const anyVehicleFree = (liveState.vehicles || []).some(
+    (v) => v.status === 'available' || v.status === 'idle'
+  );
+
+  let baseState = stockExhausted || !anyVehicleFree ? createInitialDataset() : liveState;
+  let baseline = generatePlan(baseState, 'simulation_baseline', DEFAULT_WEIGHTS);
+  if (!baseline.allocations || baseline.allocations.length === 0) {
+    baseState = createInitialDataset();
+    baseline = generatePlan(baseState, 'simulation_baseline', DEFAULT_WEIGHTS);
+  }
+
   const simState = deepClone({
-    depot: liveState.depot,
-    sectors: liveState.sectors,
-    vehicles: liveState.vehicles,
-    routes: liveState.routes,
-    threats: liveState.threats,
+    depot: baseState.depot,
+    sectors: baseState.sectors,
+    vehicles: baseState.vehicles,
+    routes: baseState.routes,
+    threats: baseState.threats,
   });
 
   if (request.depot_stock_delta) {
@@ -659,6 +674,15 @@ export function simulateScenario(liveState, request) {
         0,
         simState.depot.available[r] + (request.depot_stock_delta[r] || 0)
       );
+    });
+  }
+
+  if (request.sector_demand_override) {
+    Object.entries(request.sector_demand_override).forEach(([secId, levels]) => {
+      const sec = simState.sectors.find((s) => s.id === secId);
+      if (sec && levels) {
+        sec.target_levels = { ...sec.target_levels, ...levels };
+      }
     });
   }
 
