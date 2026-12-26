@@ -393,23 +393,23 @@ export function TacticalMap({
         <div className="map-legend">
           <div className="legend-pill">
             <span className="legend-item">
-              <i className="legend-dot" style={{ background: '#82977D' }} /> Normal
+              <i className="legend-dot" style={{ background: '#16A34A' }} /> Safe
             </span>
             <span className="legend-item">
-              <i className="legend-dot" style={{ background: '#D7A344' }} /> Elevated
+              <i className="legend-dot" style={{ background: '#EA580C' }} /> Warning
             </span>
             <span className="legend-item">
-              <i className="legend-dot" style={{ background: '#C94C4C' }} /> Critical
+              <i className="legend-dot" style={{ background: '#DC2626' }} /> Dangerous
             </span>
             <span className="legend-item">
-              <i className="legend-line" /> Active corridor
+              <i className="legend-line" /> Delivery route
             </span>
             <span className="legend-item">
               <i
                 className="legend-box"
-                style={{ border: '1px dashed #C94C4C', background: 'rgba(201,76,76,0.16)' }}
+                style={{ border: '1px dashed #DC2626', background: 'rgba(220,38,38,0.16)' }}
               />
-              Threat zone
+              Dangerous area
             </span>
           </div>
         </div>

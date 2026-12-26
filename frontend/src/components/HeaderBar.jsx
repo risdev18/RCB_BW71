@@ -36,8 +36,8 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
   return (
     <header className="topbar">
       <div className="topbar-left">
-        <h1>AAPADVYUH Command Center</h1>
-        <div className="sub">Simulation-first crisis intelligence &amp; human-approved response</div>
+        <h1>AAPADVYUH — Disaster Help Planner</h1>
+        <div className="sub">Simple AI recommendations with human approval</div>
       </div>
 
       <div className="topbar-right">
@@ -45,22 +45,22 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
           <button
             type="button"
             className="btn-outline"
-            style={{ padding: '5px 10px', fontSize: 11 }}
+            style={{ padding: '5px 10px', fontSize: 11.5 }}
             onClick={onOpenGuide}
-            title="Open Project Guide (Problem, Architecture, Stack)"
+            title="Open Project Guide"
           >
-            <BookOpen size={12} /> Project Guide
+            <BookOpen size={13} /> Project Guide
           </button>
         )}
         {onGoLanding && (
           <button
             type="button"
             className="btn-outline"
-            style={{ padding: '5px 10px', fontSize: 11 }}
+            style={{ padding: '5px 10px', fontSize: 11.5 }}
             onClick={onGoLanding}
-            title="Return to Product Overview"
+            title="Return to Home Page"
           >
-            <Home size={12} /> Overview Page
+            <Home size={13} /> Home Page
           </button>
         )}
 

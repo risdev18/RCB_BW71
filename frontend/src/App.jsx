@@ -19,6 +19,7 @@ import { AutoResponseStepper } from './components/AutoResponseStepper';
 import { GuidedDemoBar } from './components/GuidedDemoBar';
 import { LandingPage } from './components/LandingPage';
 import { ProjectGuideModal } from './components/ProjectGuideModal';
+import { HelpDistributionPage } from './components/HelpDistributionPage';
 import {
   ConnectionModal,
   ModifyPlanModal,
@@ -62,6 +63,12 @@ export default function App() {
         <LandingPage
           onLaunchCommandCenter={() => setView('command')}
           onOpenGuide={() => setGuideOpen(true)}
+          onRunExample={() =>
+            cc.runSimulation({
+              name: '3-Village Disaster Example (Simulated)',
+              threat_updates: [],
+            })
+          }
         />
         <ProjectGuideModal
           open={guideOpen}
@@ -149,10 +156,10 @@ export default function App() {
           {/* Intro Row */}
           <div className="intro-row">
             <div>
-              <div className="eyebrow">Operation Sentinel / Response Day 04</div>
-              <h2>Operational overview</h2>
+              <div className="eyebrow">AAPADVYUH · DISASTER HELP PLANNER</div>
+              <h2>{activeNavMeta ? activeNavMeta.label : 'Home Overview'}</h2>
               <div className="intro-sub">
-                Real-time intelligence. Coordinated response. Every resource counts.
+                AI helps rescue teams send the right supplies to the right people at the right time.
               </div>
             </div>
 
@@ -229,45 +236,38 @@ export default function App() {
             </>
           ) : (
             <>
-              {/* Guided Demonstration Mode */}
-              {(showAllPanels || activeNav === 'overview') && <GuidedDemoBar cc={cc} />}
-
-              {/* 4 Operational KPI Metric Cards */}
+              {/* 4 Simple Summary Cards */}
               {(showAllPanels || activeNav === 'overview') && (
                 <KpiCards
                   sectors={cc.sectors}
                   depot={cc.depot}
-                  currentPlan={cc.currentPlan}
+                  mode={cc.mode}
                 />
               )}
 
-              {/* Primary Workspace: Interactive Leaflet Map + AI Resource Allocation Panel */}
-              {(showAllPanels || ['overview', 'sectors', 'threats', 'ai', 'simulator'].includes(activeNav)) && (
+              {/* Overview: Simple Map + Quick Action Summary */}
+              {(showAllPanels || ['overview', 'threats', 'simulator'].includes(activeNav)) && (
                 <div
                   className="workspace-grid"
                   style={
-                    !showAllPanels && ['sectors', 'threats', 'simulator'].includes(activeNav)
+                    !showAllPanels && ['threats', 'simulator'].includes(activeNav)
                       ? { gridTemplateColumns: '1fr' }
-                      : !showAllPanels && activeNav === 'ai'
-                        ? { gridTemplateColumns: '1fr' }
-                        : undefined
+                      : undefined
                   }
                 >
-                  {(showAllPanels || activeNav !== 'ai') && (
-                    <TacticalMap
-                      sectors={cc.sectors}
-                      routes={cc.routes}
-                      threats={cc.threats}
-                      vehicles={cc.vehicles}
-                      currentPlan={cc.currentPlan}
-                      selectedSectorId={cc.selectedSectorId}
-                      onSelectSector={cc.setSelectedSectorId}
-                      showThreatOverlay={showThreatOverlay}
-                      threatRadiusScale={exclusionRadiusKm}
-                    />
-                  )}
+                  <TacticalMap
+                    sectors={cc.sectors}
+                    routes={cc.routes}
+                    threats={cc.threats}
+                    vehicles={cc.vehicles}
+                    currentPlan={cc.currentPlan}
+                    selectedSectorId={cc.selectedSectorId}
+                    onSelectSector={cc.setSelectedSectorId}
+                    showThreatOverlay={showThreatOverlay}
+                    threatRadiusScale={exclusionRadiusKm}
+                  />
 
-                  {(showAllPanels || ['overview', 'ai'].includes(activeNav)) && (
+                  {(showAllPanels || activeNav === 'overview') && (
                     <AiAllocationPanel
                       currentPlan={cc.currentPlan}
                       previousPlan={cc.previousPlan}
@@ -282,67 +282,71 @@ export default function App() {
                 </div>
               )}
 
-              {/* Compact Prevention Window Forecast Widget */}
-              {(showAllPanels || ['overview', 'forecast'].includes(activeNav)) && (
-                <PreventionWindowCard
-                  predictions={cc.predictions}
-                  horizonHours={cc.horizonHours}
-                  selectedSectorId={cc.selectedSectorId}
-                  onSelectSector={cc.setSelectedSectorId}
-                  onJumpToForecast={() => {
-                    setActiveNav('forecast');
-                    setShowAllPanels(false);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                />
-              )}
+              {/* Guided Demonstration Mode (in Overview) */}
+              {(showAllPanels || activeNav === 'overview') && <GuidedDemoBar cc={cc} />}
 
-              {/* Automatic Response 7-Step Sequence */}
+              {/* Dedicated Page: Where Should We Send Help? */}
               {(showAllPanels || activeNav === 'ai') && (
-                <AutoResponseStepper
-                  currentPlan={cc.currentPlan}
-                  threats={cc.threats}
-                  routes={cc.routes}
-                  alerts={cc.alerts}
-                  lastAutoResponse={cc.lastAutoResponse}
-                />
+                <>
+                  <HelpDistributionPage
+                    sectors={cc.sectors}
+                    currentPlan={cc.currentPlan}
+                    selectedSectorId={cc.selectedSectorId}
+                    onSelectSector={cc.setSelectedSectorId}
+                    isBusy={cc.isBusy}
+                    onAskAi={cc.refreshAllocation}
+                    onApprove={cc.approvePlan}
+                    onOpenModify={() => setModifyOpen(true)}
+                    onOpenReject={() => setRejectOpen(true)}
+                  />
+                  <AutoResponseStepper
+                    currentPlan={cc.currentPlan}
+                    threats={cc.threats}
+                    routes={cc.routes}
+                    alerts={cc.alerts}
+                    lastAutoResponse={cc.lastAutoResponse}
+                  />
+                </>
               )}
 
-              {/* Dedicated Resource Shortage Forecast Page */}
+              {/* Dedicated Page: Will Supplies Run Out? (Resource Forecast) */}
               {(showAllPanels || activeNav === 'forecast') && (
-                <ResourceForecastPanel
-                  predictions={cc.predictions}
-                  predictionsLoading={cc.predictionsLoading}
-                  horizonHours={cc.horizonHours}
-                  onChangeHorizon={cc.setHorizonHours}
-                  selectedSectorId={cc.selectedSectorId}
-                  onSelectSector={cc.setSelectedSectorId}
-                />
+                <>
+                  <PreventionWindowCard
+                    predictions={cc.predictions}
+                    horizonHours={cc.horizonHours}
+                    selectedSectorId={cc.selectedSectorId}
+                    onSelectSector={cc.setSelectedSectorId}
+                  />
+                  <ResourceForecastPanel
+                    predictions={cc.predictions}
+                    predictionsLoading={cc.predictionsLoading}
+                    horizonHours={cc.horizonHours}
+                    onChangeHorizon={cc.setHorizonHours}
+                    selectedSectorId={cc.selectedSectorId}
+                    onSelectSector={cc.setSelectedSectorId}
+                  />
+                </>
               )}
 
-              {/* Operations Grid: Inventory, Fleet, Deliveries */}
-              {(showAllPanels || ['inventory', 'fleet', 'ai'].includes(activeNav)) && (
-                <div
-                  className="bottom-grid"
-                  style={
-                    !showAllPanels && activeNav === 'inventory'
-                      ? { gridTemplateColumns: '1fr' }
-                      : !showAllPanels && ['fleet', 'ai'].includes(activeNav)
-                        ? { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }
-                        : undefined
-                  }
-                >
-                  {(showAllPanels || activeNav === 'inventory') && <InventoryPanel depot={cc.depot} />}
-                  {(showAllPanels || activeNav === 'fleet') && (
-                    <FleetPanel vehicles={cc.vehicles} routes={cc.routes} />
-                  )}
-                  {(showAllPanels || ['fleet', 'ai'].includes(activeNav)) && (
-                    <ResourceDeliveryPanel
-                      currentPlan={cc.currentPlan}
-                      onAdvanceDelivery={cc.advanceDelivery}
-                      isBusy={cc.isBusy}
-                    />
-                  )}
+              {/* Dedicated Page: What Supplies Do We Have? */}
+              {(showAllPanels || activeNav === 'inventory') && (
+                <>
+                  <InventoryPanel depot={cc.depot} currentPlan={cc.currentPlan} />
+                  <AnalyticsCharts sectors={cc.sectors} currentPlan={cc.currentPlan} />
+                </>
+              )}
+
+              {/* Dedicated Page: Where Are Our Supplies? */}
+              {(showAllPanels || activeNav === 'fleet') && (
+                <div className="lower-grid">
+                  <ResourceDeliveryPanel
+                    currentPlan={cc.currentPlan}
+                    routes={cc.routes}
+                    onAdvanceDelivery={cc.advanceDelivery}
+                    isBusy={cc.isBusy}
+                  />
+                  <FleetPanel vehicles={cc.vehicles} routes={cc.routes} />
                 </div>
               )}
 
@@ -376,22 +380,7 @@ export default function App() {
                 </div>
               )}
 
-              {/* Recharts Analytics */}
-              {(showAllPanels || ['overview', 'inventory'].includes(activeNav)) && (
-                <AnalyticsCharts sectors={cc.sectors} currentPlan={cc.currentPlan} />
-              )}
-
-              {/* Full 8-Sector Intelligence Matrix */}
-              {(showAllPanels || activeNav === 'sectors') && (
-                <SectorIntelligencePanel
-                  sectors={cc.sectors}
-                  routes={cc.routes}
-                  selectedSectorId={cc.selectedSectorId}
-                  onSelectSector={cc.setSelectedSectorId}
-                />
-              )}
-
-              {/* Crisis Event Timeline & Audit Trail */}
+              {/* Past Decisions & Event Replay */}
               {(showAllPanels || activeNav === 'history') && (
                 <DecisionHistoryPanel history={cc.history} alerts={cc.alerts} />
               )}

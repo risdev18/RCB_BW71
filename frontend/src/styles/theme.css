@@ -5,37 +5,37 @@
    ========================================================================== */
 
 :root {
-  --bg-ivory: #F2F0E9;
-  --bg-ivory-soft: #E9E6DD;
+  --bg-ivory: #F8FAFC;
+  --bg-ivory-soft: #F1F5F9;
   --bg-white: #FFFFFF;
-  --bg-graphite: #202629;
-  --bg-graphite-elevated: #2A3236;
-  --border-warm: #DDDCD4;
-  --border-strong: #C6C4BA;
-  --border-dark: #343D42;
+  --bg-graphite: #0F172A;
+  --bg-graphite-elevated: #1E293B;
+  --border-warm: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --border-dark: #334155;
 
-  --text-primary: #202629;
-  --text-secondary: #727873;
-  --text-muted: #8E948E;
-  --text-on-dark: #F2F0E9;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --text-on-dark: #F8FAFC;
 
-  --signal-orange: #E66B35;
-  --signal-orange-hover: #CF5B28;
-  --signal-orange-soft: rgba(230, 107, 53, 0.12);
-  --sage: #82977D;
-  --sage-soft: rgba(130, 151, 125, 0.14);
-  --amber: #D7A344;
-  --amber-soft: rgba(215, 163, 68, 0.15);
-  --critical: #C94C4C;
-  --critical-soft: rgba(201, 76, 76, 0.13);
+  --signal-orange: #2563EB;
+  --signal-orange-hover: #1D4ED8;
+  --signal-orange-soft: rgba(37, 99, 235, 0.1);
+  --sage: #16A34A;
+  --sage-soft: rgba(22, 163, 74, 0.12);
+  --amber: #EA580C;
+  --amber-soft: rgba(234, 88, 12, 0.12);
+  --critical: #DC2626;
+  --critical-soft: rgba(220, 38, 38, 0.11);
 
   --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --shadow-sm: 0 1px 2px rgba(32, 38, 41, 0.05);
-  --shadow-md: 0 6px 20px rgba(32, 38, 41, 0.08);
-  --shadow-lg: 0 14px 36px rgba(32, 38, 41, 0.14);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
 }
 
 *, *::before, *::after {

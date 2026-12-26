@@ -1,10 +1,12 @@
-export function InventoryPanel({ depot }) {
+import { Droplets, HeartPulse, Zap } from 'lucide-react';
+
+export function InventoryPanel({ depot, currentPlan }) {
   if (!depot) {
     return (
       <section className="panel" id="section-inventory">
         <div className="panel-head">
-          <h3>Central inventory</h3>
-          <span className="micro">HUB-01</span>
+          <h3>What Supplies Do We Have?</h3>
+          <span className="micro">RESCUE CENTRE</span>
         </div>
         <div className="panel-body">
           <div className="skeleton" style={{ height: 96 }} />
@@ -13,72 +15,66 @@ export function InventoryPanel({ depot }) {
     );
   }
 
+  const allocatedByRes = { medical: 0, water: 0, power: 0 };
+  if (currentPlan?.allocations) {
+    currentPlan.allocations.forEach((a) => {
+      allocatedByRes[a.resource] = (allocatedByRes[a.resource] || 0) + a.amount;
+    });
+  }
+
   const items = [
-    {
-      key: 'medical',
-      label: 'Medical supplies',
-      unit: 'kits',
-      color: '#75d9e9',
-    },
-    {
-      key: 'water',
-      label: 'Drinking water',
-      unit: 'L',
-      color: '#6f9fd4',
-    },
-    {
-      key: 'power',
-      label: 'Emergency power',
-      unit: 'kWh',
-      color: '#c1b485',
-    },
+    { key: 'medical', label: 'Medicine', unit: 'kits', color: '#DC2626', icon: HeartPulse },
+    { key: 'water', label: 'Clean Water', unit: 'litres', color: '#2563EB', icon: Droplets },
+    { key: 'power', label: 'Electricity', unit: 'units', color: '#EA580C', icon: Zap },
   ];
 
   return (
-    <section className="panel" id="section-inventory" aria-label="Central Resource Inventory">
+    <section className="panel" id="section-inventory" aria-label="What Supplies Do We Have">
       <div className="panel-head">
-        <h3>Central inventory</h3>
-        <span className="micro">HUB-01</span>
+        <h3>What Supplies Do We Have?</h3>
+        <span className="micro">{depot.name}</span>
       </div>
       <div className="panel-body">
-        {items.map((item) => {
-          const avail = depot.available[item.key] ?? 0;
-          const init = Math.max(1, depot.initial[item.key] ?? 1);
-          const pct = Math.round((avail / init) * 100);
-          return (
-            <div className="inv-row" key={item.key}>
-              <div className="inv-head">
-                <span style={{ color: '#dce4ec' }}>{item.label}</span>
-                <span className="mono" style={{ color: '#f0f5f7', fontSize: 11 }}>
-                  {avail.toLocaleString()} {item.unit}{' '}
-                  <span style={{ color: '#758493', fontSize: 9 }}>({pct}%)</span>
-                </span>
-              </div>
-              <div className="inv-track">
-                <div
-                  className="inv-fill"
-                  style={{ width: `${Math.min(100, pct)}%`, background: item.color }}
-                />
-              </div>
-            </div>
-          );
-        })}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
+          {items.map((item) => {
+            const Icon = item.icon;
+            const avail = depot.available[item.key] ?? 0;
+            const init = Math.max(1, depot.initial[item.key] ?? 1);
+            const used = Math.max(0, init - avail);
+            const planned = allocatedByRes[item.key] || 0;
+            const pct = Math.round((avail / init) * 100);
 
-        <div
-          style={{
-            marginTop: 14,
-            paddingTop: 10,
-            borderTop: '1px solid #1f2e3b',
-            display: 'flex',
-            justifyContent: 'space-between',
-            fontSize: 10,
-            color: '#758493',
-          }}
-        >
-          <span>Depot coordinates</span>
-          <span className="mono" style={{ color: '#9de7e9' }}>
-            0.0 km, 0.0 km · {depot.name}
-          </span>
+            return (
+              <div
+                key={item.key}
+                style={{
+                  background: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: 10,
+                  padding: 14,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <Icon size={18} color={item.color} />
+                  <strong style={{ fontSize: 15, color: '#0F172A' }}>{item.label}</strong>
+                </div>
+
+                <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: '#0F172A', marginBottom: 6 }}>
+                  {avail.toLocaleString()} <span style={{ fontSize: 12, color: '#64748B' }}>{item.unit} left</span>
+                </div>
+
+                <div className="inv-bar" style={{ marginBottom: 10 }}>
+                  <span style={{ width: `${Math.min(100, pct)}%`, background: item.color }} />
+                </div>
+
+                <div style={{ fontSize: 12, color: '#475569', display: 'flex', flexDirection: 'column', gap: 3 }}>
+                  <div>Already sent / used: <strong>{used.toLocaleString()} {item.unit}</strong></div>
+                  <div>Planned in current plan: <strong>{planned.toLocaleString()} {item.unit}</strong></div>
+                  <div>Remaining in storage: <strong>{avail.toLocaleString()} {item.unit}</strong> ({pct}%)</div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

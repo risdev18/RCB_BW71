@@ -1,94 +1,76 @@
-function Sparkline({ color = '#E66B35', points }) {
-  return (
-    <svg className="stat-spark" viewBox="0 0 70 25" fill="none" aria-hidden="true">
-      <polyline
-        points={points}
-        stroke={color}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import { AlertTriangle, Droplets, HeartPulse, Zap } from 'lucide-react';
 
-export function KpiCards({ sectors, depot, currentPlan }) {
-  const totalPopulation = sectors.reduce((sum, s) => sum + (s.population || 0), 0);
-  const criticalCount = sectors.filter((s) => s.status === 'critical').length;
+export function KpiCards({ sectors, depot, mode }) {
+  const needHelpCount = sectors.filter((s) => s.status === 'critical' || s.status === 'elevated').length;
+  const mostUrgent =
+    sectors.find((s) => s.status === 'critical') ||
+    sectors[0] ||
+    null;
 
-  const availTotal = depot
-    ? depot.available.medical + depot.available.water + depot.available.power
-    : 0;
-  const initTotal = depot
-    ? Math.max(1, depot.initial.medical + depot.initial.water + depot.initial.power)
-    : 1;
-  const capacityPct = Math.round((availTotal / initTotal) * 100);
-
-  const fulfillmentPct = currentPlan ? currentPlan.metrics.overall_fulfillment_pct : 0;
-  const equityScore = currentPlan ? Math.round(currentPlan.metrics.equity_score * 100) : 0;
+  const medAvail = depot ? depot.available.medical : 0;
+  const waterAvail = depot ? depot.available.water : 0;
+  const powerAvail = depot ? depot.available.power : 0;
+  const isDemo = mode === 'mock';
 
   return (
-    <section className="stats-grid" aria-label="Operational Metrics">
-      <div className="stat-card">
+    <section className="stats-grid" aria-label="Simple Disaster Summary">
+      <div className="stat-card" style={{ borderTop: '3px solid #DC2626' }}>
         <div className="stat-top">
-          <span className="stat-label">Population at risk</span>
-          <span className="dot orange" />
+          <span className="stat-label">Villages needing help</span>
+          <AlertTriangle size={16} color="#DC2626" />
         </div>
         <div className="stat-body">
           <div>
-            <div className="stat-number">{totalPopulation.toLocaleString()}</div>
-            <div className="stat-meta">Across {sectors.length} simulated sectors</div>
-          </div>
-          <Sparkline color="#E66B35" points="2,20 12,18 22,19 32,14 42,16 54,10 68,12" />
-        </div>
-      </div>
-
-      <div className="stat-card">
-        <div className="stat-top">
-          <span className="stat-label">Depot stock remaining</span>
-          <span className="dot orange" />
-        </div>
-        <div className="stat-body">
-          <div>
-            <div className="stat-number">{availTotal.toLocaleString()}</div>
-            <div className="stat-meta">{capacityPct}% of central depot capacity</div>
-          </div>
-          <Sparkline color="#202629" points="2,8 14,10 24,9 36,14 48,13 58,17 68,16" />
-        </div>
-      </div>
-
-      <div className="stat-card">
-        <div className="stat-top">
-          <span className="stat-label">Plan fulfillment</span>
-          <span className="dot green" />
-        </div>
-        <div className="stat-body">
-          <div>
-            <div className="stat-number">{fulfillmentPct.toFixed(1)}%</div>
-            <div className="stat-meta positive">Equity index {equityScore}% across zones</div>
-          </div>
-          <Sparkline color="#82977D" points="2,21 12,18 24,15 36,13 46,10 58,7 68,5" />
-        </div>
-      </div>
-
-      <div className="stat-card">
-        <div className="stat-top">
-          <span className="stat-label">Critical sectors</span>
-          <span className="dot red" />
-        </div>
-        <div className="stat-body">
-          <div>
-            <div className="stat-number critical">
-              {String(criticalCount).padStart(2, '0')}
-            </div>
+            <div className="stat-number critical">{needHelpCount} villages need help</div>
             <div className="stat-meta">
-              {criticalCount > 0 ? 'Immediate triage required' : 'All sectors stabilized'}
+              {mostUrgent ? `Most urgent: ${mostUrgent.name}` : 'Checking villages...'}
+              {isDemo ? ' · Example data' : ''}
             </div>
           </div>
-          <div className="mono" style={{ fontSize: 9, color: '#C94C4C', textAlign: 'right', fontWeight: 600 }}>
-            PRIORITY
-            <br />
-            LEVEL 01
+        </div>
+      </div>
+
+      <div className="stat-card" style={{ borderTop: '3px solid #2563EB' }}>
+        <div className="stat-top">
+          <span className="stat-label">Medicine available</span>
+          <HeartPulse size={16} color="#2563EB" />
+        </div>
+        <div className="stat-body">
+          <div>
+            <div className="stat-number">{medAvail.toLocaleString()} kits</div>
+            <div className="stat-meta">
+              For people who are sick{isDemo ? ' · Example' : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="stat-card" style={{ borderTop: '3px solid #16A34A' }}>
+        <div className="stat-top">
+          <span className="stat-label">Clean water available</span>
+          <Droplets size={16} color="#16A34A" />
+        </div>
+        <div className="stat-body">
+          <div>
+            <div className="stat-number">{waterAvail.toLocaleString()} litres</div>
+            <div className="stat-meta">
+              Safe drinking water{isDemo ? ' · Example' : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="stat-card" style={{ borderTop: '3px solid #EA580C' }}>
+        <div className="stat-top">
+          <span className="stat-label">Electricity available</span>
+          <Zap size={16} color="#EA580C" />
+        </div>
+        <div className="stat-body">
+          <div>
+            <div className="stat-number">{powerAvail.toLocaleString()} units</div>
+            <div className="stat-meta">
+              Emergency power{isDemo ? ' · Example' : ''}
+            </div>
           </div>
         </div>
       </div>

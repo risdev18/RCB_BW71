@@ -3,44 +3,81 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Compass,
-  Cpu,
-  Route as RouteIcon,
-  ShieldAlert,
+  Droplets,
+  HeartPulse,
+  Play,
   ShieldCheck,
-  TrendingDown,
+  Truck,
+  UserCheck,
+  Zap,
 } from 'lucide-react';
 import aapadvyuhLogo from '../assets/aapadvyuh-logo.png';
 
-const PREVIEW_SECTORS = [
-  { id: 'S01', name: 'Northgate Medical', x: 60, y: 24, status: 'critical', med: '30%', water: '47%', power: '46%' },
-  { id: 'S02', name: 'Harborview Lowlands', x: 84, y: 44, status: 'critical', med: '40%', water: '19%', power: '25%', blocked: true },
-  { id: 'S03', name: 'Eastbridge Residential', x: 78, y: 68, status: 'elevated', med: '73%', water: '77%', power: '77%' },
-  { id: 'S04', name: 'Old Town Clinic', x: 34, y: 28, status: 'critical', med: '12%', water: '29%', power: '22%' },
-  { id: 'S05', name: 'Riverbend Industrial', x: 14, y: 62, status: 'elevated', med: '80%', water: '82%', power: '46%' },
-  { id: 'S06', name: 'Southcrest Highlands', x: 42, y: 84, status: 'elevated', med: '44%', water: '50%', power: '56%' },
-  { id: 'S07', name: 'Westfield Transit', x: 22, y: 22, status: 'critical', med: '44%', water: '40%', power: '35%' },
-  { id: 'S08', name: 'Greenvalley Suburb', x: 66, y: 80, status: 'stable', med: '92%', water: '95%', power: '90%' },
+const FIVE_STEPS = [
+  {
+    num: 'STEP 1',
+    title: 'A Disaster Happens',
+    desc: 'Three villages (Village A, Village B, and Village C) are hit and need help right away.',
+    visual: '3 villages need help',
+    color: '#DC2626',
+  },
+  {
+    num: 'STEP 2',
+    title: 'Check What They Need',
+    desc: 'Teams check how much medicine, clean water, and electricity each village is missing.',
+    visual: 'Medicine · Water · Power',
+    color: '#EA580C',
+  },
+  {
+    num: 'STEP 3',
+    title: 'AI Makes a Plan',
+    desc: 'AI compares what villages need with what is in the rescue centre and finds the safest, fairest plan.',
+    visual: 'Best match in seconds',
+    color: '#2563EB',
+  },
+  {
+    num: 'STEP 4',
+    title: 'Rescue Team Approves',
+    desc: 'A human officer reads the AI reason, and chooses to Approve, Change, or Reject the plan.',
+    visual: 'Humans stay in control',
+    color: '#0F172A',
+  },
+  {
+    num: 'STEP 5',
+    title: 'Help Is Delivered',
+    desc: 'Trucks carry supplies along safe roads and update each village as Waiting → On the way → Delivered.',
+    visual: 'Supplies reach people',
+    color: '#16A34A',
+  },
 ];
 
-const STATUS_COLOR = {
-  critical: '#C94C4C',
-  elevated: '#D7A344',
-  stable: '#82977D',
-};
-
-export function LandingPage({ onLaunchCommandCenter, onOpenGuide }) {
-  const [previewSectorId, setPreviewSectorId] = useState('S04');
-  const activeSec = PREVIEW_SECTORS.find((s) => s.id === previewSectorId) || PREVIEW_SECTORS[3];
+export function LandingPage({ onLaunchCommandCenter, onOpenGuide, onRunExample }) {
+  const [exampleRunning, setExampleRunning] = useState(false);
+  const [exampleResult, setExampleResult] = useState(null);
+  const [exampleApproved, setExampleApproved] = useState(false);
 
   const scrollToHowItWorks = () => {
     document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const handleTryExample = async () => {
+    setExampleRunning(true);
+    setExampleApproved(false);
+    if (onRunExample) {
+      const res = await onRunExample();
+      setExampleResult(res);
+    } else {
+      setExampleResult({ simulated: true });
+    }
+    setExampleRunning(false);
+  };
+
+  const topAllocations = exampleResult?.after?.allocations?.slice(0, 3) || [];
+
   return (
-    <div className="landing-page">
-      {/* Top Navigation */}
-      <header className="landing-nav">
+    <div className="landing-page" style={{ background: '#F8FAFC', color: '#0F172A' }}>
+      {/* Clean Dark Navy Top Bar */}
+      <header className="landing-nav" style={{ background: '#0F172A', borderBottom: '1px solid #1E293B' }}>
         <div className="landing-nav-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <img
@@ -48,269 +85,326 @@ export function LandingPage({ onLaunchCommandCenter, onOpenGuide }) {
               alt="AAPADVYUH"
               style={{ height: 34, width: 'auto', objectFit: 'contain', display: 'block' }}
             />
-            <div className="micro" style={{ fontSize: 8.5, color: '#9AA29D', borderLeft: '1px solid #343D42', paddingLeft: 12 }}>
-              CRISIS INTELLIGENCE PLATFORM
-            </div>
+            <span
+              className="mono"
+              style={{
+                fontSize: 10,
+                color: '#CBD5E1',
+                borderLeft: '1px solid #334155',
+                paddingLeft: 12,
+              }}
+            >
+              AI DISASTER HELP PLANNER
+            </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="btn-outline"
-              style={{ background: '#2A3236', color: '#F2F0E9', borderColor: '#3D474D' }}
+              style={{ background: '#1E293B', color: '#F8FAFC', borderColor: '#334155' }}
               onClick={onOpenGuide}
             >
-              <BookOpen size={13} /> Read Project Guide
+              <BookOpen size={13} /> Project Guide
             </button>
             <button
               type="button"
               className="btn-outline"
-              style={{ background: 'transparent', color: '#F2F0E9', borderColor: '#3D474D' }}
+              style={{ background: 'transparent', color: '#F8FAFC', borderColor: '#334155' }}
               onClick={scrollToHowItWorks}
             >
-              How It Works
+              See How It Works
             </button>
             <button type="button" className="btn-primary" onClick={onLaunchCommandCenter}>
-              Launch Command Center <ArrowRight size={14} />
+              Open Dashboard <ArrowRight size={14} />
             </button>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="landing-hero">
+      <section className="landing-hero" style={{ paddingTop: 52, paddingBottom: 40 }}>
         <div>
-          <div className="landing-eyebrow">
-            <span className="dot orange" />
-            SIMULATION-FIRST DECISION SUPPORT
+          <div
+            className="landing-eyebrow"
+            style={{ background: '#EFF6FF', borderColor: '#BFDBFE', color: '#1D4ED8', fontWeight: 600 }}
+          >
+            <span className="dot" style={{ background: '#2563EB' }} />
+            AI HELPS RESCUE TEAMS SEND THE RIGHT SUPPLIES TO THE RIGHT PEOPLE AT THE RIGHT TIME
           </div>
-          <h1 className="landing-h1">Predict the Crisis. Prepare the Response.</h1>
-          <p className="landing-lead">
-            An intelligent crisis simulation and resource coordination platform that forecasts shortages,
-            evaluates constraints and recommends explainable, human-approved responses.
+
+          <h1 className="landing-h1" style={{ color: '#0F172A' }}>
+            Helping People When Disasters Happen.
+          </h1>
+
+          <p className="landing-lead" style={{ color: '#334155', fontSize: 17 }}>
+            When a disaster happens, many villages need help. Our AI helps rescue teams decide where
+            medicine, water and electricity should go.
           </p>
 
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-            <button type="button" className="btn-primary" style={{ padding: '11px 20px', fontSize: 13 }} onClick={onLaunchCommandCenter}>
-              Launch Command Center <ArrowRight size={15} />
-            </button>
-            <button type="button" className="btn-outline" style={{ padding: '11px 18px', fontSize: 13 }} onClick={onOpenGuide}>
-              <BookOpen size={14} /> Read Project Guide (2–3 min)
-            </button>
-            <button type="button" className="btn-outline" style={{ padding: '11px 16px', fontSize: 13 }} onClick={scrollToHowItWorks}>
-              Explore How It Works
-            </button>
-          </div>
-          <div style={{ marginBottom: 20 }}>
+          {/* Two Primary Buttons */}
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 28 }}>
             <button
               type="button"
-              onClick={onLaunchCommandCenter}
-              style={{ background: 'none', border: 'none', padding: 0, color: '#727873', fontSize: 11.5, textDecoration: 'underline', cursor: 'pointer' }}
+              className="btn-primary"
+              style={{ padding: '12px 22px', fontSize: 14 }}
+              onClick={scrollToHowItWorks}
             >
-              Skip guide &amp; explore live platform directly →
+              See How It Works
+            </button>
+            <button
+              type="button"
+              className="btn-outline"
+              style={{ padding: '12px 22px', fontSize: 14, borderColor: '#0F172A', fontWeight: 600 }}
+              onClick={onLaunchCommandCenter}
+            >
+              Open Dashboard <ArrowRight size={15} />
             </button>
           </div>
 
-          <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', paddingTop: 14, borderTop: '1px solid var(--border-warm)' }}>
-            <div>
-              <div className="mono" style={{ fontSize: 18, fontWeight: 700, color: '#202629' }}>8 Sectors</div>
-              <div className="micro">SIMULATED GRID</div>
+          {/* 3 Simple Supply Cards */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+            <div className="landing-feature-card" style={{ padding: 14 }}>
+              <HeartPulse size={22} color="#DC2626" style={{ marginBottom: 8 }} />
+              <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 4 }}>Medicine</div>
+              <div style={{ fontSize: 12, color: '#475569' }}>Medicine for people who are sick.</div>
             </div>
-            <div>
-              <div className="mono" style={{ fontSize: 18, fontWeight: 700, color: '#E66B35' }}>4 Hard Rules</div>
-              <div className="micro">NEVER OVERRIDDEN</div>
+            <div className="landing-feature-card" style={{ padding: 14 }}>
+              <Droplets size={22} color="#2563EB" style={{ marginBottom: 8 }} />
+              <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 4 }}>Clean Water</div>
+              <div style={{ fontSize: 12, color: '#475569' }}>Clean water for people who need drinking water.</div>
             </div>
-            <div>
-              <div className="mono" style={{ fontSize: 18, fontWeight: 700, color: '#82977D' }}>100% Human</div>
-              <div className="micro">APPROVAL GATE</div>
+            <div className="landing-feature-card" style={{ padding: 14 }}>
+              <Zap size={22} color="#EA580C" style={{ marginBottom: 8 }} />
+              <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 4 }}>Electricity</div>
+              <div style={{ fontSize: 12, color: '#475569' }}>Electricity for villages without power.</div>
             </div>
           </div>
         </div>
 
-        {/* Interactive Hero Map Preview */}
-        <div className="landing-preview-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <span className="mono" style={{ fontSize: 10, color: '#F2F0E9' }}>
-              INTERACTIVE CRISIS PREVIEW · CLICK A SECTOR
+        {/* Simple Interactive Disaster Example Card */}
+        <div
+          style={{
+            background: '#FFFFFF',
+            border: '1px solid #CBD5E1',
+            borderRadius: 14,
+            padding: 24,
+            boxShadow: '0 14px 36px rgba(15, 23, 42, 0.08)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8, flexWrap: 'wrap' }}>
+            <span className="pill" style={{ background: '#EFF6FF', color: '#1D4ED8', borderColor: '#BFDBFE' }}>
+              INTERACTIVE EXAMPLE (SIMULATED)
             </span>
-            <span className="pill orange" style={{ background: 'rgba(230,107,53,0.2)', color: '#F2F0E9', borderColor: '#E66B35' }}>
-              SIMULATED GRID
-            </span>
+            <span className="micro">TAKES 10 SECONDS</span>
           </div>
 
-          <div style={{ position: 'relative', background: '#181D20', borderRadius: 8, border: '1px solid #343D42', height: 290, overflow: 'hidden' }}>
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ width: '100%', height: '100%' }}>
-              {/* Subtle grid */}
-              <defs>
-                <pattern id="heroGrid" width="10" height="10" patternUnits="userSpaceOnUse">
-                  <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(242,240,233,0.06)" strokeWidth="0.3" />
-                </pattern>
-              </defs>
-              <rect width="100" height="100" fill="url(#heroGrid)" />
+          <h2 style={{ fontSize: 20, marginBottom: 8, color: '#0F172A' }}>
+            Imagine 3 villages need help, but supplies are limited.
+          </h2>
+          <p style={{ fontSize: 13, color: '#475569', marginTop: 0, marginBottom: 14 }}>
+            Which village should receive help first? Click below to watch our real AI decide.
+          </p>
 
-              {/* Threat boundary T01 */}
-              <circle cx="72" cy="48" r="14" fill="rgba(201,76,76,0.18)" stroke="#C94C4C" strokeWidth="0.7" strokeDasharray="2 1.5" />
-              <text x="72" y="65" textAnchor="middle" fill="#C94C4C" fontSize="2.7" fontFamily="IBM Plex Mono">T01 THREAT ZONE</text>
-
-              {/* Routes from Depot (50, 52) */}
-              {PREVIEW_SECTORS.map((s) => (
-                <line
-                  key={s.id}
-                  x1="50"
-                  y1="52"
-                  x2={s.x}
-                  y2={s.y}
-                  stroke={s.blocked ? '#C94C4C' : s.id === activeSec.id ? '#E66B35' : 'rgba(242,240,233,0.28)'}
-                  strokeWidth={s.id === activeSec.id ? '0.9' : '0.5'}
-                  strokeDasharray={s.blocked ? '1.5 1.5' : s.id === activeSec.id ? 'none' : '2 1.5'}
-                />
-              ))}
-
-              {/* Central Depot */}
-              <rect x="47.5" y="49.5" width="5" height="5" rx="1" fill="#E66B35" stroke="#FFFFFF" strokeWidth="0.6" />
-              <text x="50" y="58.5" textAnchor="middle" fill="#F2F0E9" fontSize="2.6" fontFamily="IBM Plex Mono">HUB-01</text>
-
-              {/* 8 Interactive Sectors */}
-              {PREVIEW_SECTORS.map((s) => {
-                const isSel = s.id === activeSec.id;
-                return (
-                  <g key={s.id} style={{ cursor: 'pointer' }} onClick={() => setPreviewSectorId(s.id)}>
-                    {isSel && <circle cx={s.x} cy={s.y} r="4.6" fill="none" stroke="#E66B35" strokeWidth="0.6" />}
-                    <circle cx={s.x} cy={s.y} r="2.6" fill={STATUS_COLOR[s.status]} stroke="#FFFFFF" strokeWidth="0.6" />
-                    <text x={s.x} y={s.y - 4.2} textAnchor="middle" fill="#F2F0E9" fontSize="2.8" fontFamily="IBM Plex Mono" fontWeight="600">
-                      {s.id}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 16 }}>
+            <div style={{ padding: 10, borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA' }}>
+              <div style={{ fontWeight: 700, fontSize: 12.5, color: '#991B1B' }}>Village A</div>
+              <div style={{ fontSize: 11.5, color: '#7F1D1D', marginTop: 2 }}>Needs Medicine</div>
+            </div>
+            <div style={{ padding: 10, borderRadius: 8, background: '#EFF6FF', border: '1px solid #BFDBFE' }}>
+              <div style={{ fontWeight: 700, fontSize: 12.5, color: '#1E40AF' }}>Village B</div>
+              <div style={{ fontSize: 11.5, color: '#1E3A8A', marginTop: 2 }}>Needs Water</div>
+            </div>
+            <div style={{ padding: 10, borderRadius: 8, background: '#FFF7ED', border: '1px solid #FED7AA' }}>
+              <div style={{ fontWeight: 700, fontSize: 12.5, color: '#9A3412' }}>Village C</div>
+              <div style={{ fontSize: 11.5, color: '#7C2D12', marginTop: 2 }}>Needs Electricity</div>
+            </div>
           </div>
 
-          <div style={{ marginTop: 12, padding: '10px 12px', background: '#2A3236', borderRadius: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <div>
-              <div className="mono" style={{ fontSize: 11, color: '#E66B35' }}>{activeSec.id} · {activeSec.name}</div>
-              <div style={{ fontSize: 11, color: '#C5CAC6' }}>
-                Med {activeSec.med} · Water {activeSec.water} · Power {activeSec.power}
-                {activeSec.blocked ? ' · Route Blocked by T01' : ''}
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ width: '100%', padding: '11px 16px', fontSize: 13.5 }}
+            disabled={exampleRunning}
+            onClick={handleTryExample}
+          >
+            <Play size={14} />
+            {exampleRunning ? 'AI is checking needs and safe roads...' : 'Try a Disaster Example'}
+          </button>
+
+          {exampleResult && (
+            <div
+              style={{
+                marginTop: 14,
+                padding: 14,
+                borderRadius: 10,
+                background: exampleApproved ? '#F0FDF4' : '#F8FAFC',
+                border: `1px solid ${exampleApproved ? '#86EFAC' : '#CBD5E1'}`,
+              }}
+            >
+              <div style={{ fontWeight: 700, fontSize: 13, color: '#0F172A', marginBottom: 6 }}>
+                {exampleApproved
+                  ? 'Approved! Rescue trucks are now on the way (Simulated).'
+                  : 'AI Recommendation (Waiting for Human Approval):'}
+              </div>
+              {topAllocations.length > 0 ? (
+                <ul style={{ margin: '0 0 10px 16px', padding: 0, fontSize: 12.5, color: '#334155', lineHeight: 1.6 }}>
+                  {topAllocations.map((a) => (
+                    <li key={a.id}>
+                      Send <strong>{a.amount} {a.resource}</strong> to <strong>{a.sector_name}</strong> ({a.vehicle_id}, {a.estimated_eta_min} min)
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p style={{ fontSize: 12.5, color: '#334155', margin: '0 0 10px' }}>
+                  Village A urgently needs medicine first. AI recommends sending medicine to Village A, water to Village B, and power to Village C along safe roads.
+                </p>
+              )}
+
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {!exampleApproved && (
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    style={{ background: '#16A34A', borderColor: '#16A34A', padding: '7px 14px', fontSize: 12 }}
+                    onClick={() => setExampleApproved(true)}
+                  >
+                    <CheckCircle2 size={13} /> Approve Example Plan
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn-outline"
+                  style={{ padding: '7px 14px', fontSize: 12 }}
+                  onClick={onLaunchCommandCenter}
+                >
+                  Open Full Dashboard <ArrowRight size={13} />
+                </button>
               </div>
             </div>
-            <span className="pill" style={{ background: STATUS_COLOR[activeSec.status], color: '#FFFFFF', border: 'none' }}>
-              {activeSec.status.toUpperCase()}
-            </span>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* Problem & Solution */}
-      <section className="landing-section">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 28, alignItems: 'start' }}>
-          <div>
-            <div className="eyebrow">The Operational Gap</div>
-            <h2 style={{ fontSize: 28, marginBottom: 10 }}>Reactive dashboards show crises after supplies run out.</h2>
-            <p style={{ color: '#464C48', fontSize: 14 }}>
-              During multi-sector disruptions, dispatchers face competing shortages, blocked corridors, and limited fleet range.
-              Without forward burn-rate forecasting and transparent constraint checks, teams improvise under pressure.
+      {/* Problem Statement Band */}
+      <section className="landing-section" style={{ paddingTop: 36, paddingBottom: 36 }}>
+        <div
+          style={{
+            background: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            borderRadius: 12,
+            padding: '26px 28px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 24,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ maxWidth: 680 }}>
+            <div className="eyebrow" style={{ color: '#2563EB' }}>WHY THIS MATTERS</div>
+            <h2 style={{ fontSize: 24, marginBottom: 8 }}>The Problem We Solve</h2>
+            <p style={{ fontSize: 15, color: '#334155', margin: 0 }}>
+              &ldquo;Imagine three villages need help, but we have limited supplies. Which village should
+              receive help first? Our AI helps find the best distribution plan.&rdquo;
             </p>
           </div>
-          <div style={{ background: '#FFFFFF', border: '1px solid var(--border-warm)', borderRadius: 10, padding: 22 }}>
-            <div className="eyebrow">The ResilientEdge Approach</div>
-            <h3 style={{ fontSize: 18, marginBottom: 8 }}>Forecast, constrain, explain, and keep humans in command.</h3>
-            <p style={{ color: '#464C48', fontSize: 13.5, margin: 0 }}>
-              ResilientEdge AI is a simulation-based decision-support platform—not an autonomous field controller.
-              It predicts upcoming critical thresholds, enforces hard vehicle and threat constraints, and requires explicit operator approval before committing any plan.
-            </p>
-          </div>
+          <button type="button" className="btn-primary" style={{ padding: '11px 20px' }} onClick={onLaunchCommandCenter}>
+            Open Dashboard <ArrowRight size={14} />
+          </button>
         </div>
       </section>
 
-      {/* 4 Core Pillars */}
+      {/* Five-Step Visual Explanation */}
       <section className="landing-section" id="how-it-works">
-        <div style={{ marginBottom: 24 }}>
-          <div className="eyebrow">Core Capabilities</div>
-          <h2 style={{ fontSize: 28 }}>Built for high-accountability coordination</h2>
+        <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto 32px' }}>
+          <div className="eyebrow" style={{ color: '#2563EB' }}>SIMPLE 5-STEP EXPLANATION</div>
+          <h2 style={{ fontSize: 30, marginBottom: 8 }}>How AAPADVYUH Works</h2>
+          <p style={{ fontSize: 14.5, color: '#475569', margin: 0 }}>
+            From the moment a disaster hits to supplies arriving safely—humans always stay in charge.
+          </p>
         </div>
 
-        <div className="landing-grid-4">
-          <div className="landing-feature-card">
-            <TrendingDown size={20} color="#E66B35" style={{ marginBottom: 10 }} />
-            <h3 style={{ fontSize: 16, marginBottom: 6 }}>Predictive Resource Intelligence</h3>
-            <p style={{ fontSize: 12.5, color: '#5A605C', margin: 0 }}>
-              Projects medical, water, and power burn rates across a 1–72 hour horizon to flag imminent shortages before sectors cross critical thresholds.
-            </p>
-          </div>
-
-          <div className="landing-feature-card">
-            <Cpu size={20} color="#E66B35" style={{ marginBottom: 10 }} />
-            <h3 style={{ fontSize: 16, marginBottom: 6 }}>Explainable Allocation</h3>
-            <p style={{ fontSize: 12.5, color: '#5A605C', margin: 0 }}>
-              Breaks down every recommendation into Urgency, Equity, Feasibility, Disruption, and Composite scores alongside plain-language rationale.
-            </p>
-          </div>
-
-          <div className="landing-feature-card">
-            <RouteIcon size={20} color="#E66B35" style={{ marginBottom: 10 }} />
-            <h3 style={{ fontSize: 16, marginBottom: 6 }}>Threat-Aware Logistics</h3>
-            <p style={{ fontSize: 12.5, color: '#5A605C', margin: 0 }}>
-              Continuously checks depot stock, vehicle cargo capacity, round-trip range, and threat-zone route intersections—triggering automatic reallocation on disruption.
-            </p>
-          </div>
-
-          <div className="landing-feature-card">
-            <ShieldCheck size={20} color="#82977D" style={{ marginBottom: 10 }} />
-            <h3 style={{ fontSize: 16, marginBottom: 6 }}>Human Approval &amp; Audit</h3>
-            <p style={{ fontSize: 12.5, color: '#5A605C', margin: 0 }}>
-              Every plan requires Approve, Modify, or Reject with rationale, logged to SQLite with full event replay and delivery lifecycle tracking.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* How the Platform Works (Dark Graphite Band) */}
-      <section className="landing-section dark-band">
-        <div className="landing-section-inner">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16, marginBottom: 28 }}>
-            <div>
-              <div className="eyebrow" style={{ color: '#E66B35' }}>Architecture &amp; Workflow</div>
-              <h2 style={{ fontSize: 28, color: '#FFFFFF' }}>How ResilientEdge AI coordinates a response</h2>
-            </div>
-            <button type="button" className="btn-primary" onClick={onLaunchCommandCenter}>
-              Open Live Workspace <ArrowRight size={14} />
-            </button>
-          </div>
-
-          <div className="landing-grid-4">
-            {[
-              { step: '01', icon: Compass, title: 'Simulate & Forecast', text: 'Inspect 8 sectors, depot stock, and 12h–72h burn-rate projections.' },
-              { step: '02', icon: ShieldAlert, title: 'Detect Disruptions', text: 'Expand threats or test What-If scenarios to identify blocked corridors.' },
-              { step: '03', icon: CheckCircle2, title: 'Score & Constrain', text: 'Coordinator ranks needs while strictly enforcing stock, range, and route rules.' },
-              { step: '04', icon: ShieldCheck, title: 'Approve & Track', text: 'Commanders approve or modify plans and advance deliveries to completion.' },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.step} style={{ background: '#2A3236', border: '1px solid #343D42', borderRadius: 10, padding: 18 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-                    <span className="mono" style={{ color: '#E66B35', fontSize: 11, fontWeight: 600 }}>STEP {item.step}</span>
-                    <Icon size={16} color="#F2F0E9" />
-                  </div>
-                  <h3 style={{ fontSize: 15.5, color: '#FFFFFF', marginBottom: 6 }}>{item.title}</h3>
-                  <p style={{ fontSize: 12.5, color: '#C5CAC6', margin: 0 }}>{item.text}</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
+          {FIVE_STEPS.map((st, idx) => (
+            <div
+              key={st.num}
+              style={{
+                background: '#FFFFFF',
+                border: '1px solid #E2E8F0',
+                borderTop: `4px solid ${st.color}`,
+                borderRadius: 10,
+                padding: 18,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 10,
+              }}
+            >
+              <div>
+                <div className="mono" style={{ fontSize: 10, fontWeight: 700, color: st.color, marginBottom: 6 }}>
+                  {st.num}
                 </div>
-              );
-            })}
-          </div>
+                <h3 style={{ fontSize: 16, marginBottom: 6, color: '#0F172A' }}>{st.title}</h3>
+                <p style={{ fontSize: 12.5, color: '#475569', margin: 0, lineHeight: 1.5 }}>{st.desc}</p>
+              </div>
+              <div
+                className="mono"
+                style={{
+                  fontSize: 10,
+                  padding: '5px 8px',
+                  borderRadius: 6,
+                  background: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  color: '#0F172A',
+                  fontWeight: 600,
+                }}
+              >
+                {idx === 0 && '3 villages need help'}
+                {idx === 1 && 'Check medicine, water, power'}
+                {idx === 2 && 'AI finds fair & safe plan'}
+                {idx === 3 && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <UserCheck size={12} color="#16A34A" /> {st.visual}
+                  </span>
+                )}
+                {idx === 4 && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <Truck size={12} color="#16A34A" /> {st.visual}
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
       {/* Final Launch CTA */}
-      <section className="landing-section" style={{ textAlign: 'center', padding: '60px 24px' }}>
-        <div className="eyebrow">Ready for Demonstration</div>
-        <h2 style={{ fontSize: 32, marginBottom: 12 }}>Step into the Command Center</h2>
-        <p style={{ color: '#5A605C', maxWidth: 560, margin: '0 auto 24px', fontSize: 14 }}>
-          Explore live FastAPI + WebSocket coordination, resource shortage forecasting, non-destructive What-If simulations, and the 12-step Guided Demo.
-        </p>
-        <button type="button" className="btn-primary" style={{ padding: '12px 24px', fontSize: 14 }} onClick={onLaunchCommandCenter}>
-          Launch Command Center <ArrowRight size={16} />
-        </button>
+      <section className="landing-section dark-band" style={{ background: '#0F172A', textAlign: 'center', padding: '52px 24px' }}>
+        <div className="landing-section-inner">
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#93C5FD', fontSize: 11, fontFamily: 'var(--font-mono)', marginBottom: 10 }}>
+            <ShieldCheck size={14} /> SIMULATION-BASED DECISION SUPPORT · HUMANS ALWAYS APPROVE
+          </div>
+          <h2 style={{ fontSize: 30, color: '#FFFFFF', marginBottom: 12 }}>
+            Ready to See the Live Dashboard?
+          </h2>
+          <p style={{ color: '#CBD5E1', maxWidth: 540, margin: '0 auto 22px', fontSize: 14 }}>
+            Explore all 8 villages, ask the AI to make a plan, test a blocked road, and track deliveries step by step.
+          </p>
+          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button type="button" className="btn-primary" style={{ padding: '12px 24px', fontSize: 14 }} onClick={onLaunchCommandCenter}>
+              Open Dashboard <ArrowRight size={15} />
+            </button>
+            <button
+              type="button"
+              className="btn-outline"
+              style={{ background: '#1E293B', color: '#FFFFFF', borderColor: '#334155', padding: '12px 20px', fontSize: 14 }}
+              onClick={onOpenGuide}
+            >
+              <BookOpen size={14} /> Read Project Guide
+            </button>
+          </div>
+        </div>
       </section>
     </div>
   );
