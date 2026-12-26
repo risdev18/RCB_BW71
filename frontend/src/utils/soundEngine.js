@@ -1,14 +1,19 @@
-// Pure Web Audio API Mission Control Sound Engine (no external/copyrighted audio files)
+// Pure Web Audio API Emergency Command Center Sound Engine
+// Sound is OFF by default until the user explicitly enables it.
+// Zero external or copyrighted audio files; strict anti-overlap cooldowns.
 
 class SoundEngine {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
+    this.sfxGain = null;
     this.ambientGain = null;
     this.ambientTimer = null;
-    this.muted = false;
+    this.muted = true; // OFF by default
+    this.sfxEnabled = true;
+    this.ambienceEnabled = false;
     this.volume = 0.45;
-    this.started = false;
+    this.lastPlayed = {};
   }
 
   _ensureCtx() {
@@ -21,8 +26,12 @@ class SoundEngine {
       this.masterGain.gain.value = this.muted ? 0 : this.volume;
       this.masterGain.connect(this.ctx.destination);
 
+      this.sfxGain = this.ctx.createGain();
+      this.sfxGain.gain.value = this.sfxEnabled ? 1 : 0;
+      this.sfxGain.connect(this.masterGain);
+
       this.ambientGain = this.ctx.createGain();
-      this.ambientGain.gain.value = 0.14;
+      this.ambientGain.gain.value = this.ambienceEnabled ? 0.12 : 0;
       this.ambientGain.connect(this.masterGain);
     }
     if (this.ctx.state === 'suspended') {
@@ -31,35 +40,47 @@ class SoundEngine {
     return true;
   }
 
-  startMissionAudio() {
-    if (this.started || !this._ensureCtx()) return;
-    this.started = true;
-    // Soft ambient low-pulse chord every 3.5s
-    const pulse = () => {
-      if (!this.ctx || this.muted) return;
-      const now = this.ctx.currentTime;
-      [110, 164.81, 220].forEach((freq) => {
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.exponentialRampToValueAtTime(0.04, now + 0.8);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 2.8);
-        osc.connect(g);
-        g.connect(this.ambientGain);
-        osc.start(now);
-        osc.stop(now + 2.9);
-      });
-    };
-    pulse();
-    this.ambientTimer = window.setInterval(pulse, 3600);
+  _canPlay(key, cooldownMs = 300) {
+    if (this.muted || !this.sfxEnabled) return false;
+    const nowMs = Date.now();
+    if (this.lastPlayed[key] && nowMs - this.lastPlayed[key] < cooldownMs) {
+      return false;
+    }
+    this.lastPlayed[key] = nowMs;
+    return this._ensureCtx();
+  }
+
+  _tone(freq, startOffset, duration, { type = 'sine', gain = 0.12, freqEnd = null, bus = 'sfx' } = {}) {
+    if (!this.ctx) return;
+    const t0 = this.ctx.currentTime + startOffset;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (freqEnd !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + duration);
+    }
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + Math.min(0.04, duration * 0.25));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(g);
+    g.connect(bus === 'ambient' ? this.ambientGain : this.sfxGain);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.03);
   }
 
   setMuted(muted) {
     this.muted = Boolean(muted);
-    if (this.masterGain && this.ctx) {
+    if (this._ensureCtx() && this.masterGain) {
       this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.04);
+    }
+    if (this.muted) {
+      this.stopAmbience();
+    } else {
+      this.playStartup();
+      if (this.ambienceEnabled) {
+        this.startMissionAudio();
+      }
     }
   }
 
@@ -70,81 +91,128 @@ class SoundEngine {
     }
   }
 
-  playClick() {
-    if (this.muted || !this._ensureCtx()) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(640, now);
-    osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
-    g.gain.setValueAtTime(0.12, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-    osc.connect(g);
-    g.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + 0.08);
-  }
-
-  playDispatch() {
-    if (this.muted || !this._ensureCtx()) return;
-    const now = this.ctx.currentTime;
-    [330, 440, 554.37].forEach((freq, i) => {
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.07);
-      g.gain.setValueAtTime(0.001, now + i * 0.07);
-      g.gain.exponentialRampToValueAtTime(0.16, now + i * 0.07 + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.35);
-      osc.connect(g);
-      g.connect(this.masterGain);
-      osc.start(now + i * 0.07);
-      osc.stop(now + i * 0.07 + 0.38);
-    });
-  }
-
-  playAlertSiren() {
-    if (this.muted || !this._ensureCtx()) return;
-    const now = this.ctx.currentTime;
-    // Lower ambient music during alert
-    if (this.ambientGain) {
-      this.ambientGain.gain.setTargetAtTime(0.03, now, 0.05);
-      this.ambientGain.gain.setTargetAtTime(0.14, now + 2.1, 0.3);
+  setSfxEnabled(enabled) {
+    this.sfxEnabled = Boolean(enabled);
+    if (this.sfxGain && this.ctx) {
+      this.sfxGain.gain.setTargetAtTime(this.sfxEnabled ? 1 : 0, this.ctx.currentTime, 0.03);
     }
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.linearRampToValueAtTime(760, now + 0.5);
-    osc.frequency.linearRampToValueAtTime(520, now + 1.0);
-    osc.frequency.linearRampToValueAtTime(760, now + 1.5);
-    osc.frequency.linearRampToValueAtTime(520, now + 2.0);
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.exponentialRampToValueAtTime(0.14, now + 0.08);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
-    osc.connect(g);
-    g.connect(this.masterGain);
-    osc.start(now);
-    osc.stop(now + 2.05);
   }
 
-  playSuccess() {
-    if (this.muted || !this._ensureCtx()) return;
-    const now = this.ctx.currentTime;
-    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.09);
-      g.gain.setValueAtTime(0.001, now + i * 0.09);
-      g.gain.exponentialRampToValueAtTime(0.16, now + i * 0.09 + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.45);
-      osc.connect(g);
-      g.connect(this.masterGain);
-      osc.start(now + i * 0.09);
-      osc.stop(now + i * 0.09 + 0.48);
+  setAmbienceEnabled(enabled) {
+    this.ambienceEnabled = Boolean(enabled);
+    if (this.ambientGain && this.ctx) {
+      this.ambientGain.gain.setTargetAtTime(this.ambienceEnabled ? 0.12 : 0, this.ctx.currentTime, 0.08);
+    }
+    if (!this.ambienceEnabled || this.muted) {
+      this.stopAmbience();
+    } else {
+      this.startMissionAudio();
+    }
+  }
+
+  startMissionAudio() {
+    if (this.muted || !this.ambienceEnabled || this.ambientTimer || !this._ensureCtx()) return;
+    const pulse = () => {
+      if (!this.ctx || this.muted || !this.ambienceEnabled) return;
+      [110, 164.81, 220].forEach((freq) => {
+        this._tone(freq, 0, 2.8, { type: 'sine', gain: 0.035, bus: 'ambient' });
+      });
+    };
+    pulse();
+    this.ambientTimer = window.setInterval(pulse, 3600);
+  }
+
+  stopAmbience() {
+    if (this.ambientTimer) {
+      window.clearInterval(this.ambientTimer);
+      this.ambientTimer = null;
+    }
+    if (this.ambientGain && this.ctx) {
+      this.ambientGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+    }
+  }
+
+  // 1. Website initialization: Soft cinematic startup sound
+  playStartup() {
+    if (!this._canPlay('startup', 800)) return;
+    [220, 329.63, 440].forEach((f, i) => {
+      this._tone(f, i * 0.07, 0.55, { type: 'sine', gain: 0.08 });
     });
+  }
+
+  // 2. Radar scanning: Subtle electronic radar sweep
+  playRadarSweep() {
+    if (!this._canPlay('radar', 600)) return;
+    this._tone(420, 0, 0.28, { type: 'sine', gain: 0.09, freqEnd: 880 });
+  }
+
+  // 3. Disaster detection: Short, serious emergency alert
+  playDisasterAlert() {
+    if (!this._canPlay('disaster', 1200)) return;
+    this._tone(540, 0, 0.16, { type: 'triangle', gain: 0.12 });
+    this._tone(420, 0.18, 0.22, { type: 'triangle', gain: 0.12 });
+  }
+
+  // 4. Critical village selection: Short electronic confirmation beep
+  playVillageSelect() {
+    if (!this._canPlay('select', 180)) return;
+    this._tone(740, 0, 0.07, { type: 'sine', gain: 0.08, freqEnd: 880 });
+  }
+
+  // 5. AI analysis: Subtle futuristic computing ambience
+  playAiAnalysis() {
+    if (!this._canPlay('ai', 700)) return;
+    [520, 660, 780].forEach((f, i) => {
+      this._tone(f, i * 0.06, 0.14, { type: 'sine', gain: 0.06 });
+    });
+  }
+
+  // 6. AI plan completion: Pleasant success chime
+  playPlanReady() {
+    if (!this._canPlay('planReady', 600)) return;
+    [440, 554.37, 659.25].forEach((f, i) => {
+      this._tone(f, i * 0.07, 0.34, { type: 'sine', gain: 0.11 });
+    });
+  }
+
+  // 7. Human approval: Professional confirmation sound
+  playApproval() {
+    if (!this._canPlay('approval', 500)) return;
+    this._tone(523.25, 0, 0.14, { type: 'sine', gain: 0.11 });
+    this._tone(783.99, 0.11, 0.28, { type: 'sine', gain: 0.12 });
+  }
+
+  // 8. Resource dispatch: Short radio communication beep
+  playDispatch() {
+    if (!this._canPlay('dispatch', 500)) return;
+    this._tone(1180, 0, 0.06, { type: 'sine', gain: 0.08 });
+    this._tone(880, 0.08, 0.11, { type: 'sine', gain: 0.09 });
+  }
+
+  // 9. Delivery completion: Positive completion chime
+  playDeliveryComplete() {
+    if (!this._canPlay('delivery', 800)) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this._tone(f, i * 0.08, 0.38, { type: 'sine', gain: 0.11 });
+    });
+  }
+
+  // 10. Critical emergency: Distinct two-tone warning
+  playCriticalEmergency() {
+    if (!this._canPlay('emergency', 1500)) return;
+    this._tone(680, 0, 0.22, { type: 'triangle', gain: 0.13 });
+    this._tone(480, 0.24, 0.28, { type: 'triangle', gain: 0.13 });
+  }
+
+  // Backward-compatible aliases
+  playClick() {
+    this.playVillageSelect();
+  }
+  playSuccess() {
+    this.playDeliveryComplete();
+  }
+  playAlertSiren() {
+    this.playCriticalEmergency();
   }
 }
 

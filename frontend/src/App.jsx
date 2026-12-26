@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AlertTriangle, Clock, RotateCcw, Sparkles, X } from 'lucide-react';
+import { soundEngine } from './utils/soundEngine';
 import { useCommandCenter } from './hooks/useCommandCenter';
 import { Sidebar } from './components/Sidebar';
 import { HeaderBar } from './components/HeaderBar';
@@ -87,12 +88,15 @@ export default function App() {
   };
 
   const handleMakePlanWithRadar = async (trigger = 'command_center_button') => {
+    soundEngine.playRadarSweep();
     setPlanningStage('Checking villages...');
     await new Promise((r) => setTimeout(r, 260));
+    soundEngine.playAiAnalysis();
     setPlanningStage('Checking roads & danger zones...');
     await new Promise((r) => setTimeout(r, 260));
     setPlanningStage('Sharing supplies fairly...');
     await cc.refreshAllocation(trigger);
+    soundEngine.playPlanReady();
     setPlanningStage(null);
     setActiveNav('plan');
   };
@@ -293,7 +297,10 @@ export default function App() {
                       vehicles={cc.vehicles}
                       currentPlan={cc.currentPlan}
                       selectedSectorId={cc.selectedSectorId}
-                      onSelectSector={cc.setSelectedSectorId}
+                      onSelectSector={(id) => {
+                        soundEngine.playVillageSelect();
+                        cc.setSelectedSectorId(id);
+                      }}
                     />
 
                     {/* Right Column: Top 3 Urgent Villages + Forecast Warnings + Large Make AI Plan Button */}

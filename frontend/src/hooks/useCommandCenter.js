@@ -398,6 +398,7 @@ export function useCommandCenter() {
             setRoutes(resData.routes);
             setVehicles(vehData.vehicles);
             setHistory(histData.history || []);
+            soundEngine.playApproval();
             showToast(`Approved · Plan ${planId} committed to fleet`, 'success');
           }
           return { ok: true };
@@ -438,6 +439,7 @@ export function useCommandCenter() {
           { reason, allocations_count: plan.allocations.length }
         );
         commitMockState(s);
+        soundEngine.playApproval();
         showToast(`Approved · Plan ${planId} dispatched to ${plan.allocations.length} routes`, 'success');
         return { ok: true };
       } catch (err) {
