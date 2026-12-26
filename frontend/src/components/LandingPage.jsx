@@ -20,7 +20,7 @@ import heroRescue from '../assets/hero-rescue.png';
 import problemRescue from '../assets/problem-rescue.png';
 import { soundEngine } from '../utils/soundEngine';
 
-export function LandingPage({ onLaunchCommandCenter, onRunExample }) {
+export function LandingPage({ onLaunchCommandCenter, onRunExample, depot }) {
   const [scenario, setScenario] = useState('normal'); // 'normal' | 'medical' | 'route'
   const [exampleRunning, setExampleRunning] = useState(false);
   const [exampleResult, setExampleResult] = useState(null);
@@ -252,17 +252,23 @@ export function LandingPage({ onLaunchCommandCenter, onRunExample }) {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, background: '#183E29', padding: 12, borderRadius: 10, border: '1px solid #27573C' }}>
-              {[
-                { id: 'normal', label: 'Normal Crisis' },
-                { id: 'medical', label: 'Medical Emergency' },
-                { id: 'route', label: 'Route Disruption' },
-              ].map((opt) => (
-                <label key={opt.id} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
-                  <input type="radio" name="simScenario" checked={scenario === opt.id} onChange={() => setScenario(opt.id)} style={{ accentColor: '#34D378' }} />
-                  {opt.label}
-                </label>
-              ))}
+            <div className="micro" style={{ color: '#86EFAC', fontSize: 9.5 }}>AVAILABLE RESOURCES (DEPOT)</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+              <div style={{ background: '#183E29', border: '1px solid #27573C', borderRadius: 8, padding: '10px 8px', textAlign: 'center' }}>
+                <HeartPulse size={16} color="#34D378" style={{ marginBottom: 4 }} />
+                <div className="mono" style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>{depot?.available?.medical ?? 115}</div>
+                <div style={{ fontSize: 10, color: '#C5D4CA' }}>Medical</div>
+              </div>
+              <div style={{ background: '#183E29', border: '1px solid #27573C', borderRadius: 8, padding: '10px 8px', textAlign: 'center' }}>
+                <Droplets size={16} color="#34D378" style={{ marginBottom: 4 }} />
+                <div className="mono" style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>{depot?.available?.water ?? 2200}</div>
+                <div style={{ fontSize: 10, color: '#C5D4CA' }}>Water (L)</div>
+              </div>
+              <div style={{ background: '#183E29', border: '1px solid #27573C', borderRadius: 8, padding: '10px 8px', textAlign: 'center' }}>
+                <Zap size={16} color="#F59E0B" style={{ marginBottom: 4 }} />
+                <div className="mono" style={{ fontSize: 16, fontWeight: 700, color: '#FFFFFF' }}>{depot?.available?.power ?? 410}</div>
+                <div style={{ fontSize: 10, color: '#C5D4CA' }}>Power</div>
+              </div>
             </div>
             <button
               type="button"

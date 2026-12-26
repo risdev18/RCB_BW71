@@ -62,6 +62,7 @@ export default function App() {
     return (
       <>
         <LandingPage
+          depot={cc.depot}
           onLaunchCommandCenter={() => setView('command')}
           onRunExample={(payload) =>
             cc.runSimulation(
