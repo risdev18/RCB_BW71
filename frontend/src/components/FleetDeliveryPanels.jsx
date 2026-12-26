@@ -34,19 +34,19 @@ export function FleetPanel({ vehicles, routes }) {
               style={{
                 padding: '10px 12px',
                 borderRadius: 8,
-                background: '#10192B',
-                border: '1px solid #24334D',
+                background: '#FAF9F5',
+                border: '1px solid #DCD9CC',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                <strong style={{ fontSize: 13, color: '#F8FAFC' }}>
+                <strong style={{ fontSize: 13, color: '#112D1E' }}>
                   {v.id} · {v.name}
                 </strong>
                 <span className={`pill ${v.status === 'in_transit' ? 'warning' : v.status === 'out_of_range' ? 'critical' : 'normal'}`}>
                   {statusLabel}
                 </span>
               </div>
-              <div style={{ fontSize: 11.5, color: '#CBD5E1' }}>
+              <div style={{ fontSize: 11.5, color: '#4B5D52' }}>
                 Space used: <strong>{capPct}%</strong> · Fuel left: <strong>{v.remaining_range_km} km</strong>
                 {v.assigned_sector_id ? ` · Heading to ${v.assigned_sector_id}` : ''}
               </div>

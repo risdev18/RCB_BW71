@@ -61,9 +61,9 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
             onClick={toggleMute}
             aria-label={muted ? 'Unmute sound' : 'Mute sound'}
             title={muted ? 'Unmute mission audio' : 'Mute mission audio'}
-            style={{ background: 'none', border: 'none', color: '#F8FAFC', cursor: 'pointer', display: 'grid', placeItems: 'center', padding: 0 }}
+            style={{ background: 'none', border: 'none', color: '#112D1E', cursor: 'pointer', display: 'grid', placeItems: 'center', padding: 0 }}
           >
-            {muted ? <VolumeX size={14} color="#EF4444" /> : <Volume2 size={14} color="#3B82F6" />}
+            {muted ? <VolumeX size={14} color="#DC2626" /> : <Volume2 size={14} color="#16A34A" />}
           </button>
           <input
             type="range"
@@ -73,7 +73,7 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
             step={0.05}
             value={muted ? 0 : volume}
             onChange={handleVolume}
-            style={{ width: 54, accentColor: '#3B82F6', cursor: 'pointer' }}
+            style={{ width: 54, accentColor: '#16A34A', cursor: 'pointer' }}
           />
         </div>
 
@@ -85,7 +85,7 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
           title="Connection status"
         >
           <span className={`dot ${statusInfo.dot}`} />
-          <strong style={{ color: '#F8FAFC', fontWeight: 600 }}>{statusInfo.label}</strong>
+          <strong style={{ color: '#112D1E', fontWeight: 600 }}>{statusInfo.label}</strong>
         </button>
 
         <div className="clock-pill" aria-label="IST Clock">

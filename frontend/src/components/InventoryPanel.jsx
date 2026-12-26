@@ -48,26 +48,26 @@ export function InventoryPanel({ depot, currentPlan }) {
               <div
                 key={item.key}
                 style={{
-                  background: '#10192B',
-                  border: '1px solid #24334D',
+                  background: '#FAF9F5',
+                  border: '1px solid #DCD9CC',
                   borderRadius: 10,
                   padding: 14,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <Icon size={18} color={item.color} />
-                  <strong style={{ fontSize: 15, color: '#F8FAFC' }}>{item.label}</strong>
+                  <strong style={{ fontSize: 15, color: '#112D1E' }}>{item.label}</strong>
                 </div>
 
-                <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: '#F8FAFC', marginBottom: 6 }}>
-                  {avail.toLocaleString()} <span style={{ fontSize: 12, color: '#94A3B8' }}>{item.unit} left</span>
+                <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: '#112D1E', marginBottom: 6 }}>
+                  {avail.toLocaleString()} <span style={{ fontSize: 12, color: '#4B5D52' }}>{item.unit} left</span>
                 </div>
 
                 <div className="inv-bar" style={{ marginBottom: 10 }}>
                   <span style={{ width: `${Math.min(100, pct)}%`, background: item.color }} />
                 </div>
 
-                <div style={{ fontSize: 12, color: '#CBD5E1', display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <div style={{ fontSize: 12, color: '#4B5D52', display: 'flex', flexDirection: 'column', gap: 3 }}>
                   <div>Already sent / used: <strong>{used.toLocaleString()} {item.unit}</strong></div>
                   <div>Planned in current plan: <strong>{planned.toLocaleString()} {item.unit}</strong></div>
                   <div>Remaining in storage: <strong>{avail.toLocaleString()} {item.unit}</strong> ({pct}%)</div>

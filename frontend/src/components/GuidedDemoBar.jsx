@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Pause, Play, Presentation, RotateCcw, SkipForward } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -11,10 +11,17 @@ const DEMO_STEPS = [
   { title: '6. Approve & Deliver', desc: 'Approve new plan, trucks deliver supplies, and compare AI vs First-Come.', page: 'plan' },
 ];
 
-export function GuidedDemoBar({ cc, onNavigate, onTriggerRoadFlash }) {
-  const [active, setActive] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [stepIdx, setStepIdx] = useState(0);
+export function GuidedDemoBar({
+  cc,
+  active,
+  setActive,
+  paused,
+  setPaused,
+  stepIdx,
+  setStepIdx,
+  onNavigate,
+  onTriggerRoadFlash,
+}) {
   const runningRef = useRef(false);
 
   const runStep = async (idx) => {

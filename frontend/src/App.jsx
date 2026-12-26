@@ -31,6 +31,9 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [planningStage, setPlanningStage] = useState(null);
   const [roadFlash, setRoadFlash] = useState(false);
+  const [demoActive, setDemoActive] = useState(false);
+  const [demoPaused, setDemoPaused] = useState(false);
+  const [demoStepIdx, setDemoStepIdx] = useState(0);
 
   const handleSelectNav = (itemOrId) => {
     const id = typeof itemOrId === 'string' ? itemOrId : itemOrId.id;
@@ -174,6 +177,18 @@ export default function App() {
             onNavigate={handleSelectNav}
           />
 
+          <GuidedDemoBar
+            cc={cc}
+            active={demoActive}
+            setActive={setDemoActive}
+            paused={demoPaused}
+            setPaused={setDemoPaused}
+            stepIdx={demoStepIdx}
+            setStepIdx={setDemoStepIdx}
+            onNavigate={handleSelectNav}
+            onTriggerRoadFlash={triggerRoadFlash}
+          />
+
           {cc.isLoading ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="stats-grid">
@@ -250,7 +265,7 @@ export default function App() {
 
                         {/* Forecast Warnings */}
                         {forecastWarnings.length > 0 && (
-                          <div style={{ padding: 10, borderRadius: 8, background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(245,158,11,0.4)', color: '#FDE68A' }}>
+                          <div style={{ padding: 10, borderRadius: 8, background: '#FFFBEB', border: '1px solid #FDE68A', color: '#92400E' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
                               <Clock size={13} /> Running Out Soon (Estimated)
                             </div>
@@ -294,8 +309,6 @@ export default function App() {
                       </div>
                     </section>
                   </div>
-
-                  <GuidedDemoBar cc={cc} onNavigate={handleSelectNav} onTriggerRoadFlash={triggerRoadFlash} />
                 </>
               )}
 

@@ -131,9 +131,9 @@ export function TacticalMap({
       const isSelected = route.to_sector_id === selectedSectorId;
 
       L.polyline(pts, {
-        color: isBlocked ? '#DC2626' : isSelected || allocs.length > 0 ? '#2563EB' : '#64748B',
-        weight: isBlocked ? 3.2 : isSelected ? 3.2 : allocs.length > 0 ? 2.4 : 1.4,
-        opacity: isBlocked ? 0.95 : isSelected ? 0.95 : allocs.length > 0 ? 0.8 : 0.4,
+        color: isBlocked ? '#DC2626' : isSelected || allocs.length > 0 ? '#16A34A' : '#64748B',
+        weight: isBlocked ? 3.2 : isSelected ? 3.2 : allocs.length > 0 ? 2.6 : 1.4,
+        opacity: isBlocked ? 0.95 : isSelected ? 0.95 : allocs.length > 0 ? 0.85 : 0.4,
         dashArray: isBlocked ? '6 5' : undefined,
       })
         .bindTooltip(
@@ -190,13 +190,16 @@ export function TacticalMap({
 
       const shortName = sec.name.includes(' - ') ? sec.name.split(' - ')[1].split(' ')[0] : sec.id;
       const labelText = isSelected || zoomLevel >= 11 ? `${sec.id.replace('S0', 'V')} · ${shortName}` : sec.id.replace('S0', 'V');
+      const hasArrived = (currentPlan?.allocations || []).some(
+        (a) => a.sector === sec.id && a.delivery_status === 'delivered'
+      );
 
       const marker = L.marker(pos, {
         icon: L.divIcon({
           className: 're-sector-marker',
           html: `<div class="marker-wrap ${meta.tone}${isSelected ? ' selected' : ''}" style="--risk:${meta.color}">
             <div class="marker-pin"></div>
-            <div class="marker-label">${labelText}</div>
+            <div class="marker-label">${labelText}${hasArrived ? ' · Help arrived' : ''}</div>
           </div>`,
           iconSize: [0, 0],
         }),
@@ -233,15 +236,18 @@ export function TacticalMap({
       const route = routeMap[alloc.route_id];
       if (!route || route.blocked || !route.waypoints || route.waypoints.length < 2) return;
       const pts = route.waypoints.map(kmToLatLng);
+      const isHeli = alloc.vehicle_id === 'V02';
+      const iconEmoji = isHeli ? '🚁' : '🚚';
+      const teamLabel = isHeli ? 'Air-Med Team' : 'Rescue Truck';
       const marker = L.marker(pts[0], {
         interactive: false,
         icon: L.divIcon({
           className: 're-sector-marker',
-          html: `<div class="vehicle-tag en-route">${alloc.vehicle_id} → ${alloc.sector}</div>`,
+          html: `<div class="vehicle-tag en-route" style="background:#112D1E;color:#86EFAC;border:1px solid #22C55E;padding:3px 7px;border-radius:999px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,0.35)">${iconEmoji} ${teamLabel} (${alloc.vehicle_id}) → ${alloc.sector_name.split(' - ')[1]?.split(' ')[0] || alloc.sector} · ${Math.round(alloc.estimated_eta_min)}m</div>`,
           iconSize: [0, 0],
         }),
       }).addTo(vGroup);
-      markers.push({ marker, pts, offset: idx * 0.28 });
+      markers.push({ marker, pts, offset: idx * 0.22 });
     });
 
     if (markers.length === 0) return;

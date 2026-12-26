@@ -171,7 +171,7 @@ export function DeliveryPlanPage({
                     return (
                       <tr key={row.sector}>
                         <td style={{ fontWeight: 700 }}>{row.sector_name}</td>
-                        <td className="mono" style={{ color: '#93C5FD', fontWeight: 600 }}>{sendParts.join(' · ')}</td>
+                        <td className="mono" style={{ color: '#15803D', fontWeight: 600 }}>{sendParts.join(' · ')}</td>
                         <td className="mono">{Array.from(row.vehicles).join(', ')}</td>
                         <td className="mono">{row.eta} min</td>
                         <td>
@@ -179,7 +179,7 @@ export function DeliveryPlanPage({
                             {rowStatus}
                           </span>
                         </td>
-                        <td style={{ fontSize: 12, color: '#CBD5E1', maxWidth: 380 }}>{row.why}</td>
+                        <td style={{ fontSize: 12, color: '#4B5D52', maxWidth: 380 }}>{row.why}</td>
                       </tr>
                     );
                   })}
@@ -230,27 +230,35 @@ export function DeliveryPlanPage({
           </div>
           <div className="panel-body">
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12 }}>
-              <div style={{ padding: 12, borderRadius: 8, background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.35)' }}>
-                <div style={{ fontSize: 11.5, color: '#86EFAC' }}>People Reached</div>
-                <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: '#FFFFFF' }}>{fcfs.ai_people_reached.toLocaleString()}</div>
-                <div style={{ fontSize: 11, color: '#94A3B8' }}>First-come: {fcfs.fcfs_people_reached.toLocaleString()}</div>
+              <div style={{ padding: 12, borderRadius: 8, background: 'rgba(22,163,74,0.1)', border: '1px solid rgba(22,163,74,0.35)' }}>
+                <div style={{ fontSize: 11.5, color: '#15803D', fontWeight: 600 }}>People Reached</div>
+                <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: '#112D1E' }}>{fcfs.ai_people_reached.toLocaleString()}</div>
+                <div style={{ fontSize: 11, color: '#4B5D52' }}>First-come: {fcfs.fcfs_people_reached.toLocaleString()}</div>
               </div>
-              <div style={{ padding: 12, borderRadius: 8, background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.35)' }}>
-                <div style={{ fontSize: 11.5, color: '#93C5FD' }}>Medicine Sent</div>
-                <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: '#FFFFFF' }}>{fcfs.ai_med_kits} kits</div>
-                <div style={{ fontSize: 11, color: '#94A3B8' }}>Unmet: {fcfs.ai_unmet_med} kits (FCFS: {fcfs.fcfs_unmet_med})</div>
+              <div style={{ padding: 12, borderRadius: 8, background: '#FAF9F5', border: '1px solid #DCD9CC' }}>
+                <div style={{ fontSize: 11.5, color: '#112D1E', fontWeight: 600 }}>Medicine Sent</div>
+                <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: '#112D1E' }}>{fcfs.ai_med_kits} kits</div>
+                <div style={{ fontSize: 11, color: '#4B5D52' }}>Unmet: {fcfs.ai_unmet_med} kits (FCFS: {fcfs.fcfs_unmet_med})</div>
               </div>
-              <div style={{ padding: 12, borderRadius: 8, background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.35)' }}>
-                <div style={{ fontSize: 11.5, color: '#93C5FD' }}>Water Sent</div>
-                <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: '#FFFFFF' }}>{fcfs.ai_water_l} L</div>
-                <div style={{ fontSize: 11, color: '#94A3B8' }}>Unmet: {fcfs.ai_unmet_water} L (FCFS: {fcfs.fcfs_unmet_water})</div>
+              <div style={{ padding: 12, borderRadius: 8, background: '#FAF9F5', border: '1px solid #DCD9CC' }}>
+                <div style={{ fontSize: 11.5, color: '#112D1E', fontWeight: 600 }}>Water Sent</div>
+                <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: '#112D1E' }}>{fcfs.ai_water_l} L</div>
+                <div style={{ fontSize: 11, color: '#4B5D52' }}>Unmet: {fcfs.ai_unmet_water} L (FCFS: {fcfs.fcfs_unmet_water})</div>
               </div>
-              <div style={{ padding: 12, borderRadius: 8, background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.35)' }}>
-                <div style={{ fontSize: 11.5, color: '#93C5FD' }}>Electricity Sent</div>
-                <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: '#FFFFFF' }}>{fcfs.ai_power_kwh} kWh</div>
-                <div style={{ fontSize: 11, color: '#94A3B8' }}>Unmet: {fcfs.ai_unmet_power} kWh (FCFS: {fcfs.fcfs_unmet_power})</div>
+              <div style={{ padding: 12, borderRadius: 8, background: '#FAF9F5', border: '1px solid #DCD9CC' }}>
+                <div style={{ fontSize: 11.5, color: '#112D1E', fontWeight: 600 }}>Electricity Sent</div>
+                <div className="mono" style={{ fontSize: 20, fontWeight: 700, color: '#112D1E' }}>{fcfs.ai_power_kwh} kWh</div>
+                <div style={{ fontSize: 11, color: '#4B5D52' }}>Unmet: {fcfs.ai_unmet_power} kWh (FCFS: {fcfs.fcfs_unmet_power})</div>
               </div>
             </div>
+            {(fcfs.ai_people_reached < fcfs.fcfs_people_reached ||
+              fcfs.ai_unmet_med > fcfs.fcfs_unmet_med ||
+              fcfs.ai_unmet_water > fcfs.fcfs_unmet_water ||
+              fcfs.ai_unmet_power > fcfs.fcfs_unmet_power) && (
+              <div style={{ marginTop: 10, fontSize: 12, color: '#4B5D52' }}>
+                <strong>Honest trade-off:</strong> AI reserves fast vehicle space for urgent medical and high-vulnerability villages first, rather than spreading thin across lower-priority villages.
+              </div>
+            )}
           </div>
         </section>
       )}

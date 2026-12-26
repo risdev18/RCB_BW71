@@ -125,13 +125,13 @@ export function WhatIfPage({
             <button
               type="button"
               className="btn-outline"
-              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Road') ? '#3B82F6' : '#324668' }}
+              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Road') ? '#16A34A' : '#DCD9CC' }}
               disabled={running}
               onClick={handleRoadBlocked}
             >
-              <AlertTriangle size={20} color="#EF4444" />
-              <strong style={{ fontSize: 14, color: '#F8FAFC' }}>Road Blocked</strong>
-              <span style={{ fontSize: 12, color: '#CBD5E1', fontWeight: 400 }}>
+              <AlertTriangle size={20} color="#DC2626" />
+              <strong style={{ fontSize: 14, color: '#112D1E' }}>Road Blocked</strong>
+              <span style={{ fontSize: 12, color: '#4B5D52', fontWeight: 400 }}>
                 See what happens if the road to Village 2 - Roha closes.
               </span>
             </button>
@@ -139,13 +139,13 @@ export function WhatIfPage({
             <button
               type="button"
               className="btn-outline"
-              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Flood') ? '#3B82F6' : '#324668' }}
+              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Flood') ? '#16A34A' : '#DCD9CC' }}
               disabled={running}
               onClick={handleFloodExpands}
             >
-              <CloudRain size={20} color="#F59E0B" />
-              <strong style={{ fontSize: 14, color: '#F8FAFC' }}>Flood Zone Expands</strong>
-              <span style={{ fontSize: 12, color: '#CBD5E1', fontWeight: 400 }}>
+              <CloudRain size={20} color="#D97706" />
+              <strong style={{ fontSize: 14, color: '#112D1E' }}>Flood Zone Expands</strong>
+              <span style={{ fontSize: 12, color: '#4B5D52', fontWeight: 400 }}>
                 Expand the coastal flood zone to 5.5 km and check blocked roads.
               </span>
             </button>
@@ -153,13 +153,13 @@ export function WhatIfPage({
             <button
               type="button"
               className="btn-outline"
-              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Demand') ? '#3B82F6' : '#324668' }}
+              style={{ padding: '16px 14px', flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left', borderWidth: 2, borderColor: activeScenario?.includes('Demand') ? '#16A34A' : '#DCD9CC' }}
               disabled={running}
               onClick={handleDemandSpike}
             >
-              <TrendingUp size={20} color="#3B82F6" />
-              <strong style={{ fontSize: 14, color: '#F8FAFC' }}>Demand Spike</strong>
-              <span style={{ fontSize: 12, color: '#CBD5E1', fontWeight: 400 }}>
+              <TrendingUp size={20} color="#16A34A" />
+              <strong style={{ fontSize: 14, color: '#112D1E' }}>Demand Spike</strong>
+              <span style={{ fontSize: 12, color: '#4B5D52', fontWeight: 400 }}>
                 More sick people arrive in Village 4 - Mahad Old Town.
               </span>
             </button>
