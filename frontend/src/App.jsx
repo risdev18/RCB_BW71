@@ -18,6 +18,41 @@ import {
   RejectPlanModal,
 } from './components/PlanActionModals';
 
+const VILLAGE_SITUATIONS = {
+  S01: {
+    type: 'Coastal Surge',
+    summary: 'High-tide storm surge breached coastal bunds; water level rose 2.8 ft near Alibaug Clinic and drinking water wells are saline-contaminated.',
+  },
+  S02: {
+    type: 'Severe Flood',
+    summary: 'Kundalika River overflowed after sustained rainfall; ground-floor homes in Roha Lowlands submerged up to 3.5 ft and main approach road is blocked (T01).',
+  },
+  S03: {
+    type: 'River Swell',
+    summary: 'Bhogavati tributary water level is 1.4 ft above normal; precautionary flood watch active along Pen Riverbank shelters.',
+  },
+  S04: {
+    type: 'Flash Flood',
+    summary: 'Savitri River surged past danger mark; Mahad Old Town health post is running on low generator power with critical medical kit shortage.',
+  },
+  S05: {
+    type: 'Bridge Waterlogging',
+    summary: 'Nagothane Bridge approaches are waterlogged (2.1 ft); heavy transport slowed and local backup power units are depleting.',
+  },
+  S06: {
+    type: 'Landslide & Outage',
+    summary: 'Hillside runoff near Murud Highlands damaged feeder lines; road access remains open for 4x4 rescue trucks but power reserves are low.',
+  },
+  S07: {
+    type: 'Severe Waterlogging',
+    summary: 'Heavy downpour inundated Mangaon Hub relief camp (2.9 ft waterlogging); urgent demand for clean drinking water and trauma kits.',
+  },
+  S08: {
+    type: 'Minor Runoff',
+    summary: 'Localized street drainage overflow in Pali Suburb (0.8 ft); clinics remain operational with moderate water and power reserves.',
+  },
+};
+
 export default function App() {
   const cc = useCommandCenter();
 
@@ -307,6 +342,57 @@ export default function App() {
                             </button>
                           ))}
                         </div>
+
+                        {/* Selected Village Situation Description (Simulated) */}
+                        {(() => {
+                          const activeVillage =
+                            cc.sectors.find((s) => s.id === cc.selectedSectorId) || urgentVillages[0];
+                          if (!activeVillage) return null;
+                          const sit = VILLAGE_SITUATIONS[activeVillage.id] || {
+                            type: 'Disaster Alert',
+                            summary: 'Active emergency monitoring and resource coordination in progress.',
+                          };
+                          const medGap = Math.max(0, activeVillage.target_levels.medical - activeVillage.current_levels.medical);
+                          const waterGap = Math.max(0, activeVillage.target_levels.water - activeVillage.current_levels.water);
+                          const powerGap = Math.max(0, activeVillage.target_levels.power - activeVillage.current_levels.power);
+                          return (
+                            <div
+                              style={{
+                                padding: 11,
+                                borderRadius: 8,
+                                background: '#FAF9F5',
+                                border: '1px solid #DCD9CC',
+                              }}
+                            >
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                                <span style={{ fontSize: 12, fontWeight: 700, color: '#073F2B' }}>
+                                  {activeVillage.name}
+                                </span>
+                                <span
+                                  style={{
+                                    fontSize: 10,
+                                    fontWeight: 700,
+                                    padding: '2px 7px',
+                                    borderRadius: 999,
+                                    background: '#FEF3C7',
+                                    border: '1px solid #D97706',
+                                    color: '#78350F',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  {sit.type} (Simulated)
+                                </span>
+                              </div>
+                              <p style={{ margin: '0 0 8px', fontSize: 11.5, lineHeight: 1.45, color: '#334155' }}>
+                                {sit.summary}
+                              </p>
+                              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 11, color: '#475569' }}>
+                                <span><strong>Affected:</strong> {activeVillage.population.toLocaleString()}</span>
+                                <span><strong>Gap:</strong> {medGap} med · {waterGap}L · {powerGap} kWh</span>
+                              </div>
+                            </div>
+                          );
+                        })()}
 
                         {/* Forecast Warnings */}
                         {forecastWarnings.length > 0 && (
