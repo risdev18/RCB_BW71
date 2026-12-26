@@ -190,7 +190,7 @@ export function DeliveryPlanPage({
 
           {/* One-sentence fairness summary + Show details */}
           {currentPlan?.conflict_resolutions?.length > 0 && (
-            <div style={{ marginTop: 12, padding: '10px 12px', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.4)', borderRadius: 8, fontSize: 12, color: '#FDE68A' }}>
+            <div style={{ marginTop: 12, padding: '10px 12px', background: '#FEF3C7', border: '1px solid #F59E0B', borderRadius: 8, fontSize: 12.5, color: '#78350F' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                 <span><strong>Fair sharing:</strong> AI shared scarce supplies across urgent villages first, then used leftover stock.</span>
                 <button type="button" className="btn-outline" style={{ padding: '3px 8px', fontSize: 11 }} onClick={() => setShowFairDetails((v) => !v)}>
@@ -198,7 +198,7 @@ export function DeliveryPlanPage({
                 </button>
               </div>
               {showFairDetails && (
-                <ul style={{ margin: '8px 0 0 18px', padding: 0, fontSize: 11.5 }}>
+                <ul style={{ margin: '8px 0 0 18px', padding: 0, fontSize: 11.5, color: '#78350F' }}>
                   {currentPlan.conflict_resolutions.map((c, i) => (
                     <li key={i}>{c}</li>
                   ))}
@@ -209,10 +209,10 @@ export function DeliveryPlanPage({
 
           {/* Not Served Yet Box */}
           {currentPlan?.unserved_urgent_villages?.length > 0 && (
-            <div style={{ marginTop: 12, padding: '12px 14px', background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.45)', borderRadius: 8 }}>
-              <div style={{ fontWeight: 700, fontSize: 13, color: '#FCA5A5', marginBottom: 4 }}>Not served yet:</div>
+            <div style={{ marginTop: 12, padding: '12px 14px', background: '#FEE2E2', border: '1px solid #EF4444', borderRadius: 8 }}>
+              <div style={{ fontWeight: 700, fontSize: 13, color: '#7F1D1D', marginBottom: 4 }}>Not served yet:</div>
               {currentPlan.unserved_urgent_villages.map((u) => (
-                <div key={u.sector_id} style={{ fontSize: 12, color: '#FECACA', marginTop: 3 }}>
+                <div key={u.sector_id} style={{ fontSize: 12, color: '#991B1B', marginTop: 3 }}>
                   <strong>{u.sector_name}:</strong> {u.reason} <em>Next: {u.next_action}</em>
                 </div>
               ))}

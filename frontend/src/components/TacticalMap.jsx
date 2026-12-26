@@ -231,23 +231,29 @@ export function TacticalMap({
 
     const routeMap = Object.fromEntries(routes.map((r) => [r.id, r]));
     const markers = [];
+    const seenVehicles = new Set();
 
     inTransitAllocs.forEach((alloc, idx) => {
+      if (seenVehicles.has(alloc.vehicle_id)) return;
+      seenVehicles.add(alloc.vehicle_id);
       const route = routeMap[alloc.route_id];
       if (!route || route.blocked || !route.waypoints || route.waypoints.length < 2) return;
       const pts = route.waypoints.map(kmToLatLng);
       const isHeli = alloc.vehicle_id === 'V02';
       const iconEmoji = isHeli ? '🚁' : '🚚';
-      const teamLabel = isHeli ? 'Air-Med Team' : 'Rescue Truck';
       const marker = L.marker(pts[0], {
-        interactive: false,
         icon: L.divIcon({
           className: 're-sector-marker',
-          html: `<div class="vehicle-tag en-route" style="background:#112D1E;color:#86EFAC;border:1px solid #22C55E;padding:3px 7px;border-radius:999px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,0.35)">${iconEmoji} ${teamLabel} (${alloc.vehicle_id}) → ${alloc.sector_name.split(' - ')[1]?.split(' ')[0] || alloc.sector} · ${Math.round(alloc.estimated_eta_min)}m</div>`,
+          html: `<div class="vehicle-tag en-route" style="background:#073F2B;color:#F8F3E6;border:1.5px solid #16834F;padding:2px 6px;border-radius:999px;font-weight:700;font-size:10px;box-shadow:0 3px 8px rgba(0,0,0,0.28)">${iconEmoji} ${alloc.vehicle_id} · ${Math.round(alloc.estimated_eta_min)}m</div>`,
           iconSize: [0, 0],
         }),
-      }).addTo(vGroup);
-      markers.push({ marker, pts, offset: idx * 0.22 });
+      })
+        .bindTooltip(
+          `<div style="font-family:Inter,sans-serif;font-size:11px"><strong>${isHeli ? 'Air-Med Helicopter' : 'Rescue Truck'} (${alloc.vehicle_id})</strong><br/>Heading to ${alloc.sector_name}<br/>ETA: ${alloc.estimated_eta_min} min</div>`,
+          { direction: 'top', className: 're-leaflet-tooltip' }
+        )
+        .addTo(vGroup);
+      markers.push({ marker, pts, offset: idx * 0.25 });
     });
 
     if (markers.length === 0) return;

@@ -200,32 +200,32 @@ export function WhatIfPage({
           {result && (
             <>
               {result.using_remaining_stock_only && (
-                <div style={{ marginTop: 12, padding: '8px 12px', borderRadius: 6, background: 'rgba(245,158,11,0.14)', border: '1px solid rgba(245,158,11,0.45)', fontSize: 12, color: '#FDE68A' }}>
-                  Note: A plan is already approved, so this What-If test uses only the remaining depot stock. Click Reset on Command Center to test from full stock.
+                <div style={{ marginTop: 12, padding: '9px 12px', borderRadius: 8, background: '#FEF3C7', border: '1px solid #F59E0B', fontSize: 12.5, color: '#78350F' }}>
+                  <strong>Note:</strong> Live depot stock was already committed, so this What-If test simulated from fresh initial stock to show real trade-offs.
                 </div>
               )}
               <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
-                <div style={{ padding: 14, borderRadius: 8, background: '#10192B', border: '1px solid #24334D' }}>
-                  <div className="micro">BEFORE (STARTING PLAN)</div>
-                  <div className="mono" style={{ fontSize: 22, fontWeight: 700, marginTop: 4, color: '#F8FAFC' }}>{beforePct.toFixed(1)}% needs met</div>
-                  <div style={{ fontSize: 12, color: '#94A3B8' }}>{result.before.allocations.length} deliveries</div>
+                <div style={{ padding: 14, borderRadius: 8, background: '#F3EBDD', border: '1px solid #E3DAC7' }}>
+                  <div className="micro" style={{ color: '#62665D' }}>BEFORE (STARTING PLAN)</div>
+                  <div className="mono" style={{ fontSize: 22, fontWeight: 700, marginTop: 4, color: '#073F2B' }}>{beforePct.toFixed(1)}% needs met</div>
+                  <div style={{ fontSize: 12, color: '#62665D' }}>{result.before.allocations.length} deliveries</div>
                 </div>
-                <div style={{ padding: 14, borderRadius: 8, background: 'rgba(59,130,246,0.12)', border: '1px solid rgba(59,130,246,0.4)' }}>
-                  <div className="micro" style={{ color: '#93C5FD' }}>AFTER ({activeScenario})</div>
-                  <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: '#FFFFFF', marginTop: 4 }}>{afterPct.toFixed(1)}% needs met</div>
-                  <div style={{ fontSize: 12, color: '#CBD5E1' }}>
-                    Change: <strong style={{ color: deltaPct >= 0 ? '#22C55E' : '#EF4444' }}>{deltaPct >= 0 ? `+${deltaPct}%` : `${deltaPct}%`}</strong> ·{' '}
+                <div style={{ padding: 14, borderRadius: 8, background: '#E6F4EC', border: '1px solid #16834F' }}>
+                  <div className="micro" style={{ color: '#075B38', fontWeight: 700 }}>AFTER ({activeScenario})</div>
+                  <div className="mono" style={{ fontSize: 22, fontWeight: 700, color: '#073F2B', marginTop: 4 }}>{afterPct.toFixed(1)}% needs met</div>
+                  <div style={{ fontSize: 12, color: '#20251F' }}>
+                    Change: <strong style={{ color: deltaPct >= 0 ? '#075B38' : '#C94C4C' }}>{deltaPct >= 0 ? `+${deltaPct}%` : `${deltaPct}%`}</strong> ·{' '}
                     {simBlockedIds.length > 0 ? `Newly blocked: ${simBlockedIds.join(', ')}` : 'No new roads blocked'}
                   </div>
                   {deltaPct === 0 && simBlockedIds.length === 0 && (
-                    <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 4 }}>
+                    <div style={{ fontSize: 11, color: '#62665D', marginTop: 4 }}>
                       Why nothing changed: Current vehicles and open roads could still carry the same amount.
                     </div>
                   )}
                 </div>
                 {simBlockedIds.length > 0 && onApplyThreatLive && (
-                  <div style={{ padding: 14, borderRadius: 8, background: 'rgba(239,68,68,0.14)', border: '1px solid rgba(239,68,68,0.45)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
-                    <div style={{ fontSize: 12, color: '#FCA5A5', fontWeight: 600 }}>
+                  <div style={{ padding: 14, borderRadius: 8, background: '#FEE2E2', border: '1px solid #EF4444', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ fontSize: 12, color: '#7F1D1D', fontWeight: 600 }}>
                       Apply this blocked road live and let AI re-plan?
                     </div>
                     <button

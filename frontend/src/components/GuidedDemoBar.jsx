@@ -104,17 +104,17 @@ export function GuidedDemoBar({
   return (
     <div className="demo-bar" aria-label="Play Demo">
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <span className="pill" style={{ background: '#3B82F6', color: '#FFFFFF', border: 'none', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+        <span className="pill" style={{ background: '#E6B638', color: '#073F2B', border: 'none', display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 800 }}>
           <Presentation size={12} />
-          PLAY DEMO (60s · SIMULATED)
+          JUDGES START HERE · 60s DEMO
         </span>
         {active ? (
-          <span style={{ fontSize: 13.5, color: '#F8FAFC', fontWeight: 500 }}>
+          <span style={{ fontSize: 13.5, color: '#F8F3E6', fontWeight: 500 }}>
             <strong>{current.title}:</strong> {current.desc}
           </span>
         ) : (
-          <span style={{ fontSize: 12.5, color: '#CBD5E1' }}>
-            Watch the full rescue mission: Crisis → AI Plan → Approve → Road Blocked → Re-Plan → Help Arrives.
+          <span style={{ fontSize: 12.5, color: '#E3DAC7' }}>
+            Click <strong>Play Demo</strong> to watch the full 60-second rescue mission automatically.
           </span>
         )}
       </div>
