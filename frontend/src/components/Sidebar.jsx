@@ -81,24 +81,6 @@ export function Sidebar({
           );
         })}
       </nav>
-
-      <div className="side-bottom">
-        <button
-          type="button"
-          className={`secure-card${mode === 'live' && !error && wsStatus === 'connected' ? ' live' : ''}`}
-          onClick={onOpenConnectionModal}
-          style={{ width: '100%', cursor: 'pointer', textAlign: 'left' }}
-          title="Check or switch connection mode"
-        >
-          <ShieldCheck
-            size={16}
-            color={error ? '#DC2626' : mode === 'live' && wsStatus === 'connected' ? '#16A34A' : '#EA580C'}
-          />
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div className="secure-title">{connText}</div>
-          </div>
-        </button>
-      </div>
     </aside>
   );
 }
