@@ -18,6 +18,7 @@ import { PreventionWindowCard, ResourceForecastPanel } from './components/Resour
 import { AutoResponseStepper } from './components/AutoResponseStepper';
 import { GuidedDemoBar } from './components/GuidedDemoBar';
 import { LandingPage } from './components/LandingPage';
+import { ProjectGuideModal } from './components/ProjectGuideModal';
 import {
   ConnectionModal,
   ModifyPlanModal,
@@ -36,6 +37,7 @@ export default function App() {
   const [modifyOpen, setModifyOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [connOpen, setConnOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const handleSelectNav = (item) => {
     setActiveNav(item.id);
@@ -60,7 +62,19 @@ export default function App() {
   const selectedSector = cc.sectors.find((s) => s.id === cc.selectedSectorId) || cc.sectors[0] || null;
 
   if (view === 'landing') {
-    return <LandingPage onLaunchCommandCenter={() => setView('command')} />;
+    return (
+      <>
+        <LandingPage
+          onLaunchCommandCenter={() => setView('command')}
+          onOpenGuide={() => setGuideOpen(true)}
+        />
+        <ProjectGuideModal
+          open={guideOpen}
+          onClose={() => setGuideOpen(false)}
+          onLaunchCommandCenter={() => setView('command')}
+        />
+      </>
+    );
   }
 
   return (
@@ -73,6 +87,7 @@ export default function App() {
         mode={cc.mode}
         wsStatus={cc.wsStatus}
         onOpenConnectionModal={() => setConnOpen(true)}
+        onOpenGuide={() => setGuideOpen(true)}
       />
 
       <div className="content-wrap">
@@ -84,6 +99,7 @@ export default function App() {
           error={cc.error}
           onOpenConnectionModal={() => setConnOpen(true)}
           onGoLanding={() => setView('landing')}
+          onOpenGuide={() => setGuideOpen(true)}
         />
 
         {cc.toast && (
@@ -385,6 +401,11 @@ export default function App() {
             mode === 'live' ? `Switching to Live Backend (${apiBaseUrl})` : 'Switched to Demo Simulation mode'
           );
         }}
+      />
+
+      <ProjectGuideModal
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
       />
     </div>
   );

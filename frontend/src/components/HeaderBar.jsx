@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Bell, AlertTriangle, Home, Radio, X } from 'lucide-react';
+import { Bell, AlertTriangle, BookOpen, Home, Radio, X } from 'lucide-react';
 import { formatRelativeTime, formatUtcTime } from '../utils/coordinates';
 
-export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnectionModal, onGoLanding }) {
+export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnectionModal, onGoLanding, onOpenGuide }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const criticalCount = alerts.filter((a) => a.severity === 'critical').length;
 
@@ -41,6 +41,17 @@ export function HeaderBar({ utcNow, alerts, mode, wsStatus, error, onOpenConnect
       </div>
 
       <div className="topbar-right">
+        {onOpenGuide && (
+          <button
+            type="button"
+            className="btn-outline"
+            style={{ padding: '5px 10px', fontSize: 11 }}
+            onClick={onOpenGuide}
+            title="Open Project Guide (Problem, Architecture, Stack)"
+          >
+            <BookOpen size={12} /> Project Guide
+          </button>
+        )}
         {onGoLanding && (
           <button
             type="button"

@@ -1,5 +1,6 @@
 import {
   Activity,
+  BookOpen,
   Clock,
   Cpu,
   LayoutGrid,
@@ -33,6 +34,7 @@ export function Sidebar({
   mode,
   wsStatus,
   onOpenConnectionModal,
+  onOpenGuide,
 }) {
   return (
     <aside className="sidebar" aria-label="Command Navigation">
@@ -77,6 +79,20 @@ export function Sidebar({
       </nav>
 
       <div className="side-bottom">
+        {onOpenGuide && (
+          <button
+            type="button"
+            className="nav-btn"
+            onClick={onOpenGuide}
+            style={{ border: '1px solid #343D42', background: '#2A3236' }}
+            title="Open Project Guide"
+          >
+            <span className="nav-icon">
+              <BookOpen size={15} strokeWidth={1.7} />
+            </span>
+            <span className="nav-text">Project Guide</span>
+          </button>
+        )}
         <button
           type="button"
           className={`secure-card${mode === 'live' && wsStatus === 'connected' ? ' live' : ''}`}

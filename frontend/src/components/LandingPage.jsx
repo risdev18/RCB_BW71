@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   Compass,
   Cpu,
@@ -27,7 +28,7 @@ const STATUS_COLOR = {
   stable: '#82977D',
 };
 
-export function LandingPage({ onLaunchCommandCenter }) {
+export function LandingPage({ onLaunchCommandCenter, onOpenGuide }) {
   const [previewSectorId, setPreviewSectorId] = useState('S04');
   const activeSec = PREVIEW_SECTORS.find((s) => s.id === previewSectorId) || PREVIEW_SECTORS[3];
 
@@ -51,6 +52,9 @@ export function LandingPage({ onLaunchCommandCenter }) {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button type="button" className="btn-outline" onClick={onOpenGuide}>
+              <BookOpen size={13} /> Read Project Guide
+            </button>
             <button type="button" className="btn-outline" onClick={scrollToHowItWorks}>
               How It Works
             </button>
@@ -74,12 +78,24 @@ export function LandingPage({ onLaunchCommandCenter }) {
             evaluates constraints and recommends explainable, human-approved responses.
           </p>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 24 }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
             <button type="button" className="btn-primary" style={{ padding: '11px 20px', fontSize: 13 }} onClick={onLaunchCommandCenter}>
               Launch Command Center <ArrowRight size={15} />
             </button>
-            <button type="button" className="btn-outline" style={{ padding: '11px 18px', fontSize: 13 }} onClick={scrollToHowItWorks}>
+            <button type="button" className="btn-outline" style={{ padding: '11px 18px', fontSize: 13 }} onClick={onOpenGuide}>
+              <BookOpen size={14} /> Read Project Guide (2–3 min)
+            </button>
+            <button type="button" className="btn-outline" style={{ padding: '11px 16px', fontSize: 13 }} onClick={scrollToHowItWorks}>
               Explore How It Works
+            </button>
+          </div>
+          <div style={{ marginBottom: 20 }}>
+            <button
+              type="button"
+              onClick={onLaunchCommandCenter}
+              style={{ background: 'none', border: 'none', padding: 0, color: '#727873', fontSize: 11.5, textDecoration: 'underline', cursor: 'pointer' }}
+            >
+              Skip guide &amp; explore live platform directly →
             </button>
           </div>
 
