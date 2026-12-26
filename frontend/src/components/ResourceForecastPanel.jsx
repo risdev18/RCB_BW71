@@ -113,6 +113,7 @@ export function ResourceForecastPanel({
 }) {
   const [resourceFilter, setResourceFilter] = useState('medical');
   const [expandedIds, setExpandedIds] = useState({});
+  const [showAllCards, setShowAllCards] = useState(false);
 
   const toggleExpand = (secId, e) => {
     e.stopPropagation();
@@ -302,12 +303,29 @@ export function ResourceForecastPanel({
           </div>
         </div>
 
-        {/* Interactive Sector Forecast Cards with Expandable Explanation */}
-        <div className="forecast-cards-grid">
-          {list.map((p) => {
+        {/* Focused Selected Sector Forecast (or all 8 when expanded) */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <span className="micro" style={{ color: '#202629', fontWeight: 600 }}>
+            {showAllCards ? `ALL ${list.length} SECTORS` : `SELECTED SECTOR DETAIL (${selectedSectorId || list[0]?.sector_id})`}
+          </span>
+          <button
+            type="button"
+            className="btn-outline"
+            style={{ padding: '4px 10px', fontSize: 10.5 }}
+            onClick={() => setShowAllCards((v) => !v)}
+          >
+            {showAllCards ? 'Show Selected Sector Only' : `Compare All ${list.length} Sectors`}
+          </button>
+        </div>
+
+        <div className="forecast-cards-grid" style={showAllCards ? undefined : { gridTemplateColumns: '1fr' }}>
+          {(showAllCards
+            ? list
+            : list.filter((p) => p.sector_id === (selectedSectorId || list[0]?.sector_id))
+          ).map((p) => {
             const rm = RISK_META[p.overall_risk] || RISK_META.low;
             const isSel = p.sector_id === selectedSectorId;
-            const isExpanded = Boolean(expandedIds[p.sector_id]);
+            const isExpanded = !showAllCards || Boolean(expandedIds[p.sector_id]);
             return (
               <div
                 key={p.sector_id}

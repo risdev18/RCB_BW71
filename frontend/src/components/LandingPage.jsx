@@ -42,22 +42,32 @@ export function LandingPage({ onLaunchCommandCenter, onOpenGuide }) {
       {/* Top Navigation */}
       <header className="landing-nav">
         <div className="landing-nav-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ background: '#202629', padding: '6px 12px', borderRadius: 8, display: 'inline-flex', alignItems: 'center' }}>
-              <img
-                src={aapadvyuhLogo}
-                alt="AAPADVYUH"
-                style={{ height: 28, width: 'auto', objectFit: 'contain', display: 'block' }}
-              />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <img
+              src={aapadvyuhLogo}
+              alt="AAPADVYUH"
+              style={{ height: 34, width: 'auto', objectFit: 'contain', display: 'block' }}
+            />
+            <div className="micro" style={{ fontSize: 8.5, color: '#9AA29D', borderLeft: '1px solid #343D42', paddingLeft: 12 }}>
+              CRISIS INTELLIGENCE PLATFORM
             </div>
-            <div className="micro" style={{ fontSize: 8.5 }}>CRISIS INTELLIGENCE PLATFORM</div>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button type="button" className="btn-outline" onClick={onOpenGuide}>
+            <button
+              type="button"
+              className="btn-outline"
+              style={{ background: '#2A3236', color: '#F2F0E9', borderColor: '#3D474D' }}
+              onClick={onOpenGuide}
+            >
               <BookOpen size={13} /> Read Project Guide
             </button>
-            <button type="button" className="btn-outline" onClick={scrollToHowItWorks}>
+            <button
+              type="button"
+              className="btn-outline"
+              style={{ background: 'transparent', color: '#F2F0E9', borderColor: '#3D474D' }}
+              onClick={scrollToHowItWorks}
+            >
               How It Works
             </button>
             <button type="button" className="btn-primary" onClick={onLaunchCommandCenter}>

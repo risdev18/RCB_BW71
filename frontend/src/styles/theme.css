@@ -211,9 +211,9 @@ h1, h2, h3, h4 {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(242, 240, 233, 0.92);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border-warm);
+  background: #1B2124;
+  color: #F2F0E9;
+  border-bottom: 1px solid #2D3539;
 }
 .landing-nav-inner {
   max-width: 1240px;

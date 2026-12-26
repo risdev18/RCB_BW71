@@ -30,6 +30,7 @@ export default function App() {
 
   const [view, setView] = useState('landing'); // 'landing' | 'command'
   const [activeNav, setActiveNav] = useState('overview');
+  const [showAllPanels, setShowAllPanels] = useState(false);
   const [showThreatOverlay, setShowThreatOverlay] = useState(true);
   const [exclusionRadiusKm, setExclusionRadiusKm] = useState(1.0); // scale factor displayed as 2.0-10.0 km slider
   const [radiusDisplayKm, setRadiusDisplayKm] = useState(6.5);
@@ -41,14 +42,8 @@ export default function App() {
 
   const handleSelectNav = (item) => {
     setActiveNav(item.id);
-    if (item.id === 'overview') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    const el = document.getElementById(item.targetId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    setShowAllPanels(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleRadiusChange = (valKm) => {
@@ -175,6 +170,14 @@ export default function App() {
               </button>
               <button
                 type="button"
+                className={showAllPanels ? 'btn-primary' : 'btn-outline'}
+                onClick={() => setShowAllPanels((v) => !v)}
+                title="Toggle between focused workspace view and full all-panels view"
+              >
+                {showAllPanels ? 'Focused View' : 'Show All Panels'}
+              </button>
+              <button
+                type="button"
                 className="btn-outline"
                 disabled={cc.isBusy || cc.isLoading}
                 onClick={() => cc.refreshAllocation('manual_reallocation')}
@@ -227,122 +230,171 @@ export default function App() {
           ) : (
             <>
               {/* Guided Demonstration Mode */}
-              <GuidedDemoBar cc={cc} />
+              {(showAllPanels || activeNav === 'overview') && <GuidedDemoBar cc={cc} />}
 
               {/* 4 Operational KPI Metric Cards */}
-              <KpiCards
-                sectors={cc.sectors}
-                depot={cc.depot}
-                currentPlan={cc.currentPlan}
-              />
-
-              {/* Compact Prevention Window Forecast Widget */}
-              <PreventionWindowCard
-                predictions={cc.predictions}
-                horizonHours={cc.horizonHours}
-                selectedSectorId={cc.selectedSectorId}
-                onSelectSector={cc.setSelectedSectorId}
-                onJumpToForecast={() => {
-                  setActiveNav('forecast');
-                  document.getElementById('section-forecast')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-              />
+              {(showAllPanels || activeNav === 'overview') && (
+                <KpiCards
+                  sectors={cc.sectors}
+                  depot={cc.depot}
+                  currentPlan={cc.currentPlan}
+                />
+              )}
 
               {/* Primary Workspace: Interactive Leaflet Map + AI Resource Allocation Panel */}
-              <div className="workspace-grid">
-                <TacticalMap
-                  sectors={cc.sectors}
-                  routes={cc.routes}
-                  threats={cc.threats}
-                  vehicles={cc.vehicles}
-                  currentPlan={cc.currentPlan}
+              {(showAllPanels || ['overview', 'sectors', 'threats', 'ai', 'simulator'].includes(activeNav)) && (
+                <div
+                  className="workspace-grid"
+                  style={
+                    !showAllPanels && ['sectors', 'threats', 'simulator'].includes(activeNav)
+                      ? { gridTemplateColumns: '1fr' }
+                      : !showAllPanels && activeNav === 'ai'
+                        ? { gridTemplateColumns: '1fr' }
+                        : undefined
+                  }
+                >
+                  {(showAllPanels || activeNav !== 'ai') && (
+                    <TacticalMap
+                      sectors={cc.sectors}
+                      routes={cc.routes}
+                      threats={cc.threats}
+                      vehicles={cc.vehicles}
+                      currentPlan={cc.currentPlan}
+                      selectedSectorId={cc.selectedSectorId}
+                      onSelectSector={cc.setSelectedSectorId}
+                      showThreatOverlay={showThreatOverlay}
+                      threatRadiusScale={exclusionRadiusKm}
+                    />
+                  )}
+
+                  {(showAllPanels || ['overview', 'ai'].includes(activeNav)) && (
+                    <AiAllocationPanel
+                      currentPlan={cc.currentPlan}
+                      previousPlan={cc.previousPlan}
+                      selectedSector={selectedSector}
+                      isBusy={cc.isBusy}
+                      onApprove={cc.approvePlan}
+                      onOpenModify={() => setModifyOpen(true)}
+                      onOpenReject={() => setRejectOpen(true)}
+                      onRegenerate={cc.refreshAllocation}
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* Compact Prevention Window Forecast Widget */}
+              {(showAllPanels || ['overview', 'forecast'].includes(activeNav)) && (
+                <PreventionWindowCard
+                  predictions={cc.predictions}
+                  horizonHours={cc.horizonHours}
                   selectedSectorId={cc.selectedSectorId}
                   onSelectSector={cc.setSelectedSectorId}
-                  showThreatOverlay={showThreatOverlay}
-                  threatRadiusScale={exclusionRadiusKm}
+                  onJumpToForecast={() => {
+                    setActiveNav('forecast');
+                    setShowAllPanels(false);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
                 />
-
-                <AiAllocationPanel
-                  currentPlan={cc.currentPlan}
-                  previousPlan={cc.previousPlan}
-                  selectedSector={selectedSector}
-                  isBusy={cc.isBusy}
-                  onApprove={cc.approvePlan}
-                  onOpenModify={() => setModifyOpen(true)}
-                  onOpenReject={() => setRejectOpen(true)}
-                  onRegenerate={cc.refreshAllocation}
-                />
-              </div>
+              )}
 
               {/* Automatic Response 7-Step Sequence */}
-              <AutoResponseStepper
-                currentPlan={cc.currentPlan}
-                threats={cc.threats}
-                routes={cc.routes}
-                alerts={cc.alerts}
-                lastAutoResponse={cc.lastAutoResponse}
-              />
-
-              {/* 3-Column Operations Grid: Inventory, Fleet, Deliveries */}
-              <div className="bottom-grid">
-                <InventoryPanel depot={cc.depot} />
-                <FleetPanel vehicles={cc.vehicles} routes={cc.routes} />
-                <ResourceDeliveryPanel
+              {(showAllPanels || activeNav === 'ai') && (
+                <AutoResponseStepper
                   currentPlan={cc.currentPlan}
-                  onAdvanceDelivery={cc.advanceDelivery}
-                  isBusy={cc.isBusy}
-                />
-              </div>
-
-              {/* Dedicated Resource Shortage Forecast Page */}
-              <ResourceForecastPanel
-                predictions={cc.predictions}
-                predictionsLoading={cc.predictionsLoading}
-                horizonHours={cc.horizonHours}
-                onChangeHorizon={cc.setHorizonHours}
-                selectedSectorId={cc.selectedSectorId}
-                onSelectSector={cc.setSelectedSectorId}
-              />
-
-              {/* 2-Column Intelligence Grid: Threat Monitoring + What-If Simulator */}
-              <div className="lower-grid">
-                <ThreatMonitoringPanel
                   threats={cc.threats}
                   routes={cc.routes}
                   alerts={cc.alerts}
-                  showThreatOverlay={showThreatOverlay}
-                  onToggleThreatOverlay={() => setShowThreatOverlay((v) => !v)}
-                  exclusionRadiusKm={radiusDisplayKm}
-                  onChangeExclusionRadius={handleRadiusChange}
-                  onUpdateThreat={cc.updateThreat}
-                  isBusy={cc.isBusy}
+                  lastAutoResponse={cc.lastAutoResponse}
                 />
+              )}
 
-                <ScenarioSimulatorPanel
-                  threats={cc.threats}
-                  sectors={cc.sectors}
-                  onRunSimulation={cc.runSimulation}
+              {/* Dedicated Resource Shortage Forecast Page */}
+              {(showAllPanels || activeNav === 'forecast') && (
+                <ResourceForecastPanel
+                  predictions={cc.predictions}
+                  predictionsLoading={cc.predictionsLoading}
+                  horizonHours={cc.horizonHours}
+                  onChangeHorizon={cc.setHorizonHours}
+                  selectedSectorId={cc.selectedSectorId}
+                  onSelectSector={cc.setSelectedSectorId}
                 />
-              </div>
+              )}
+
+              {/* Operations Grid: Inventory, Fleet, Deliveries */}
+              {(showAllPanels || ['inventory', 'fleet', 'ai'].includes(activeNav)) && (
+                <div
+                  className="bottom-grid"
+                  style={
+                    !showAllPanels && activeNav === 'inventory'
+                      ? { gridTemplateColumns: '1fr' }
+                      : !showAllPanels && ['fleet', 'ai'].includes(activeNav)
+                        ? { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }
+                        : undefined
+                  }
+                >
+                  {(showAllPanels || activeNav === 'inventory') && <InventoryPanel depot={cc.depot} />}
+                  {(showAllPanels || activeNav === 'fleet') && (
+                    <FleetPanel vehicles={cc.vehicles} routes={cc.routes} />
+                  )}
+                  {(showAllPanels || ['fleet', 'ai'].includes(activeNav)) && (
+                    <ResourceDeliveryPanel
+                      currentPlan={cc.currentPlan}
+                      onAdvanceDelivery={cc.advanceDelivery}
+                      isBusy={cc.isBusy}
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* Threat Monitoring & What-If Simulator */}
+              {(showAllPanels || ['threats', 'simulator'].includes(activeNav)) && (
+                <div
+                  className="lower-grid"
+                  style={!showAllPanels ? { gridTemplateColumns: '1fr' } : undefined}
+                >
+                  {(showAllPanels || activeNav === 'threats') && (
+                    <ThreatMonitoringPanel
+                      threats={cc.threats}
+                      routes={cc.routes}
+                      alerts={cc.alerts}
+                      showThreatOverlay={showThreatOverlay}
+                      onToggleThreatOverlay={() => setShowThreatOverlay((v) => !v)}
+                      exclusionRadiusKm={radiusDisplayKm}
+                      onChangeExclusionRadius={handleRadiusChange}
+                      onUpdateThreat={cc.updateThreat}
+                      isBusy={cc.isBusy}
+                    />
+                  )}
+
+                  {(showAllPanels || activeNav === 'simulator') && (
+                    <ScenarioSimulatorPanel
+                      threats={cc.threats}
+                      sectors={cc.sectors}
+                      onRunSimulation={cc.runSimulation}
+                    />
+                  )}
+                </div>
+              )}
 
               {/* Recharts Analytics */}
-              <AnalyticsCharts sectors={cc.sectors} currentPlan={cc.currentPlan} />
+              {(showAllPanels || ['overview', 'inventory'].includes(activeNav)) && (
+                <AnalyticsCharts sectors={cc.sectors} currentPlan={cc.currentPlan} />
+              )}
 
               {/* Full 8-Sector Intelligence Matrix */}
-              <SectorIntelligencePanel
-                sectors={cc.sectors}
-                routes={cc.routes}
-                selectedSectorId={cc.selectedSectorId}
-                onSelectSector={(id) => {
-                  cc.setSelectedSectorId(id);
-                  document
-                    .getElementById('section-sectors')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }}
-              />
+              {(showAllPanels || activeNav === 'sectors') && (
+                <SectorIntelligencePanel
+                  sectors={cc.sectors}
+                  routes={cc.routes}
+                  selectedSectorId={cc.selectedSectorId}
+                  onSelectSector={cc.setSelectedSectorId}
+                />
+              )}
 
               {/* Crisis Event Timeline & Audit Trail */}
-              <DecisionHistoryPanel history={cc.history} alerts={cc.alerts} />
+              {(showAllPanels || activeNav === 'history') && (
+                <DecisionHistoryPanel history={cc.history} alerts={cc.alerts} />
+              )}
             </>
           )}
 
