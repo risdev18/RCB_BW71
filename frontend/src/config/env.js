@@ -26,12 +26,8 @@ export const STATUS_DISPLAY = {
 };
 
 export const NAV_ITEMS = [
-  { id: 'overview', label: 'Home Overview', icon: 'overview', targetId: 'section-overview' },
-  { id: 'ai', label: 'Where Should We Send Help?', icon: 'ai', targetId: 'section-ai' },
-  { id: 'inventory', label: 'What Supplies Do We Have?', icon: 'inventory', targetId: 'section-inventory' },
-  { id: 'fleet', label: 'Where Are Our Supplies?', icon: 'fleet', targetId: 'section-fleet' },
-  { id: 'forecast', label: 'Will Supplies Run Out?', icon: 'forecast', targetId: 'section-forecast', badgeKey: 'imminentForecasts' },
-  { id: 'threats', label: 'Danger Zones & Roads', icon: 'threats', targetId: 'section-threats', badgeKey: 'criticalAlerts' },
-  { id: 'simulator', label: 'Try What-If Scenarios', icon: 'simulator', targetId: 'section-simulator' },
-  { id: 'history', label: 'Past Decisions', icon: 'history', targetId: 'section-history' },
+  { id: 'overview', label: 'Command Center', icon: 'overview' },
+  { id: 'plan', label: 'Delivery Plan', icon: 'plan' },
+  { id: 'whatif', label: 'What-If', icon: 'whatif' },
+  { id: 'history', label: 'History', icon: 'history' },
 ];

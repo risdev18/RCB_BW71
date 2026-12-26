@@ -65,12 +65,31 @@ def check_hard_constraints(
 
 
 def compute_triage_urgency(sector: Sector, resource: ResourceType) -> float:
-    """Triage Module: urgency based on deficit ratio and sector vulnerability."""
+    """
+    Triage Module: urgency from unmet need ratio, population weight,
+    vulnerability, and simulated hours until critical depletion.
+    """
     current = getattr(sector.current_levels, resource.value)
     target = max(1, getattr(sector.target_levels, resource.value))
     deficit_ratio = max(0.0, min(1.0, (target - current) / target))
-    # Combine deficit with vulnerability (weighted toward deficit)
-    urgency = 0.70 * deficit_ratio + 0.30 * sector.vulnerability
+
+    # Deterministic hourly burn rate & forecast urgency (hours until critical < 35%)
+    pop_factor = sector.population / 10000.0
+    vuln_mult = 0.85 + (0.5 * sector.vulnerability)
+    rate_mult = 0.045 if resource == ResourceType.MEDICAL else 0.055 if resource == ResourceType.WATER else 0.050
+    min_rate = 0.5 if resource == ResourceType.MEDICAL else 10.0 if resource == ResourceType.WATER else 2.0
+    burn_rate = max(min_rate, (target * rate_mult) * vuln_mult * (0.7 + 0.3 * pop_factor))
+    critical_line = 0.35 * target
+    hours_to_crit = 0.0 if current <= critical_line else (current - critical_line) / burn_rate
+    forecast_urgency = max(0.0, min(1.0, 1.0 - (hours_to_crit / 12.0)))
+
+    pop_norm = min(1.0, sector.population / 20000.0)
+    urgency = (
+        0.45 * deficit_ratio
+        + 0.25 * forecast_urgency
+        + 0.20 * sector.vulnerability
+        + 0.10 * pop_norm
+    )
     return round(min(1.0, max(0.0, urgency)), 2)
 
 

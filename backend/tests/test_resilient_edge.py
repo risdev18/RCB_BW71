@@ -108,7 +108,7 @@ def test_allocation_scoring_determinism_and_explanations():
     # Every allocation must have natural-language explanation and bounded scores
     for item in plan1["allocations"]:
         assert item["reason"]
-        assert "All hard constraints satisfied." in item["reason"]
+        assert "ETA" in item["reason"]
         for k in ("urgency", "equity", "feasibility", "disruption", "composite"):
             assert 0.0 <= item["scores"][k] <= 1.0
 
@@ -278,3 +278,46 @@ def test_resource_shortage_predictor_and_predictive_alerts():
     assert alloc.status_code == 200
     alerts = alloc.json()["alerts_generated"]
     assert any(a["type"] == "predicted_shortage" for a in alerts)
+
+
+def test_no_stock_empty_plan_zero_equity_and_approve_blocked():
+    client = TestClient(app)
+    engine.depot.available.medical = 0
+    engine.depot.available.water = 0
+    engine.depot.available.power = 0
+
+    res = client.post("/allocate")
+    assert res.status_code == 200
+    plan = res.json()["plan"]
+    assert len(plan["allocations"]) == 0
+    assert plan["metrics"]["overall_fulfillment_pct"] == 0.0
+    assert plan["metrics"]["equity_score"] == 0.0
+    assert len(plan["empty_plan_diagnostics"]) > 0
+
+    # Approve must be disabled/rejected on an empty plan
+    app_res = client.post(
+        f"/plans/{plan['id']}/approve",
+        json={"actor": "commander", "reason": "Try approve empty"},
+    )
+    assert app_res.status_code == 400
+
+
+def test_repeated_reruns_and_reset_three_times():
+    client = TestClient(app)
+    for _ in range(3):
+        rst = client.post("/reset")
+        assert rst.status_code == 200
+
+        p1 = client.post("/allocate").json()["plan"]
+        assert len(p1["allocations"]) > 0
+        assert p1["fcfs_comparison"] is not None
+
+        # Approve first plan, then re-run allocation -> must NOT return 0 items due to stuck vehicles
+        app_res = client.post(
+            f"/plans/{p1['id']}/approve",
+            json={"actor": "commander", "reason": "Approve first pass"},
+        )
+        assert app_res.status_code == 200
+
+        p2 = client.post("/allocate").json()["plan"]
+        assert len(p2["allocations"]) > 0

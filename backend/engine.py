@@ -236,7 +236,7 @@ class SimulationEngine:
 
             sector.status = compute_sector_status(sector)
 
-            # Release vehicle capacity if no other in-transit items on same vehicle
+            # Release vehicle capacity & refuel at depot if no other in-transit items on same vehicle
             other_active = any(
                 a.vehicle_id == vehicle.id
                 and a.id != item.id
@@ -246,17 +246,23 @@ class SimulationEngine:
             if not other_active:
                 vehicle.status = VehicleStatus.IDLE
                 vehicle.assigned_sector_id = None
-                vehicle.remaining_range_km = max(
-                    0.0, round(vehicle.remaining_range_km - (2.0 * route.distance_km), 2)
-                )
-                vehicle.used_capacity_units = max(
-                    0,
-                    vehicle.used_capacity_units - cargo_units_for_resource(item.resource, item.amount),
-                )
+                # Vehicle returns to depot, unloads, and refuels for additional trips
+                vehicle.remaining_range_km = vehicle.max_range_km
+                vehicle.used_capacity_units = 0
         else:
             raise ValueError(f"Delivery '{allocation_id}' is already delivered.")
 
         return plan, item
+
+    def release_idle_or_superseded_vehicles(self) -> None:
+        """Ensure vehicles not actively in_transit have their depot capacity and fuel ready."""
+        for vehicle in self.vehicles.values():
+            if vehicle.status != VehicleStatus.IN_TRANSIT:
+                vehicle.used_capacity_units = 0
+                vehicle.remaining_range_km = vehicle.max_range_km
+                if vehicle.status == VehicleStatus.ASSIGNED:
+                    vehicle.status = VehicleStatus.IDLE
+                    vehicle.assigned_sector_id = None
 
     def commit_approved_plan_stock(self, plan: AllocationPlan) -> None:
         """Reserve depot stock and vehicle capacity/range when a plan is approved or modified."""

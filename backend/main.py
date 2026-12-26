@@ -193,6 +193,11 @@ async def approve_plan(plan_id: str, req: PlanDecisionRequest) -> dict:
             status_code=400,
             detail=f"Plan '{plan_id}' cannot be approved from status '{plan.status.value}'.",
         )
+    if len(plan.allocations) == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot approve an empty plan with 0 deliveries.",
+        )
 
     try:
         engine.commit_approved_plan_stock(plan)

@@ -164,6 +164,17 @@ class PlanMetrics(BaseModel):
     unmet_critical_sectors: list[str] = Field(default_factory=list)
 
 
+class FcfsComparison(BaseModel):
+    ai_people_reached: int = 0
+    fcfs_people_reached: int = 0
+    ai_critical_needs_met: int = 0
+    fcfs_critical_needs_met: int = 0
+    ai_unmet_need: int = 0
+    fcfs_unmet_need: int = 0
+    ai_fulfillment_pct: float = 0.0
+    fcfs_fulfillment_pct: float = 0.0
+
+
 class AllocationPlan(BaseModel):
     id: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
@@ -173,6 +184,8 @@ class AllocationPlan(BaseModel):
     metrics: PlanMetrics
     rejected_constraints_log: list[str] = Field(default_factory=list)
     conflict_resolutions: list[str] = Field(default_factory=list)
+    empty_plan_diagnostics: list[str] = Field(default_factory=list)
+    fcfs_comparison: Optional[FcfsComparison] = None
     reviewed_by: Optional[str] = None
     review_reason: Optional[str] = None
     reviewed_at: Optional[str] = None

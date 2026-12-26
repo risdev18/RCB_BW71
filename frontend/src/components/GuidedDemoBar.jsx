@@ -1,82 +1,67 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Presentation, RotateCcw } from 'lucide-react';
 
+// 60-second reliable guided demo from fresh reset:
+// crisis -> AI plan -> approve -> road gets blocked -> AI re-plans -> comparison
 const DEMO_STEPS = [
-  { code: 'A', title: 'Initial Crisis Overview', desc: 'Inspecting 8 sectors, depot reserves, and initial threat perimeters.', targetId: 'section-overview' },
-  { code: 'B', title: 'Select Vulnerable Sector (S04)', desc: 'Selecting Old Town Clinic & Shelter (vulnerability 91%, critical medical deficit).', targetId: 'section-sectors' },
-  { code: 'C', title: 'Inspect Resource Forecast', desc: 'Reviewing 12h shortage projections and Prevention Window estimates.', targetId: 'section-forecast' },
-  { code: 'D', title: 'Expand Coastal Surge Threat (T01)', desc: 'Simulating threat expansion to 3.5 km near Harborview corridor.', targetId: 'section-threats' },
-  { code: 'E', title: 'Inspect Affected & Blocked Routes', desc: 'Route R-S02 intersects T01 and is marked blocked by hard constraints.', targetId: 'section-sectors' },
-  { code: 'F', title: 'Review Predictive & Operational Alerts', desc: 'Event-driven alerts emitted for route blockage and critical thresholds.', targetId: 'section-threats' },
-  { code: 'G', title: 'Automatic Reallocation Plan Generated', desc: 'Coordinator generates a constraint-verified plan excluding blocked routes.', targetId: 'section-ai' },
-  { code: 'H', title: 'Compare Old vs. New Plans', desc: 'Inspecting fulfillment delta and rejected constraint logs.', targetId: 'section-ai' },
-  { code: 'I', title: 'Inspect Decision Explanation', desc: 'Reviewing urgency, equity, feasibility scores and "Why not another sector?".', targetId: 'section-ai' },
-  { code: 'J', title: 'Human Commander Approves Plan', desc: 'Committing depot stock and assigning vehicles via human-in-the-loop approval.', targetId: 'section-ai' },
-  { code: 'K', title: 'Advance Delivery Lifecycle', desc: 'Dispatching first allocation: Allocated → In Transit on tactical map.', targetId: 'section-fleet' },
-  { code: 'L', title: 'Review Audit & Event Timeline', desc: 'All simulated decisions and alerts recorded chronologically in SQLite audit log.', targetId: 'section-history' },
+  { title: '1. See the Crisis', desc: 'Resetting to fresh Raigad District disaster data (8 simulated villages).', page: 'overview' },
+  { title: '2. AI Makes a Plan', desc: 'Asking AI to create a fair, safe delivery plan for urgent villages.', page: 'plan' },
+  { title: '3. Human Approves Plan', desc: 'Commander approves the plan so trucks can start delivering.', page: 'plan' },
+  { title: '4. Road Gets Blocked!', desc: 'Flood zone grows and blocks the road to Village 2 - Roha Lowlands.', page: 'overview' },
+  { title: '5. AI Re-Plans Automatically', desc: 'AI detects the blocked road and creates a new safe plan (waiting for approval).', page: 'plan' },
+  { title: '6. AI vs First-Come Comparison', desc: 'Reviewing how many more people and urgent villages the AI plan reaches.', page: 'plan' },
 ];
 
-export function GuidedDemoBar({ cc }) {
+export function GuidedDemoBar({ cc, onNavigate }) {
   const [active, setActive] = useState(false);
   const [paused, setPaused] = useState(false);
   const [stepIdx, setStepIdx] = useState(0);
-  const runningStepRef = useRef(false);
+  const runningRef = useRef(false);
 
-  const executeStep = async (idx) => {
-    if (runningStepRef.current) return;
-    runningStepRef.current = true;
+  const runStep = async (idx) => {
+    if (runningRef.current) return;
+    runningRef.current = true;
     const step = DEMO_STEPS[idx];
     try {
-      const el = document.getElementById(step.targetId);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (onNavigate) onNavigate(step.page);
 
-      if (step.code === 'B') {
-        cc.setSelectedSectorId('S04');
-      } else if (step.code === 'C') {
-        await cc.fetchPredictions(12);
-      } else if (step.code === 'D') {
+      if (idx === 0) {
+        await cc.resetSimulation();
+      } else if (idx === 1) {
+        await cc.refreshAllocation('guided_demo_initial');
+      } else if (idx === 2) {
+        if (cc.currentPlan?.status === 'pending_approval' && cc.currentPlan.allocations.length > 0) {
+          await cc.approvePlan(cc.currentPlan.id, '60s Guided Demo Approval');
+        }
+      } else if (idx === 3) {
         await cc.updateThreat({
           threat_id: 'T01',
           center: { x: 7.0, y: 1.5 },
           radius_km: 3.5,
-          severity: 0.9,
+          severity: 0.92,
           active: true,
         });
-      } else if (step.code === 'G') {
-        if (!cc.currentPlan || cc.currentPlan.status !== 'pending_approval') {
-          await cc.refreshAllocation('guided_demo');
-        }
-      } else if (step.code === 'J') {
-        if (cc.currentPlan?.status === 'pending_approval') {
-          await cc.approvePlan(cc.currentPlan.id, 'Guided Demo Commander Approval');
-        }
-      } else if (step.code === 'K') {
-        const firstAlloc = cc.currentPlan?.allocations?.[0];
-        if (firstAlloc && firstAlloc.delivery_status === 'allocated') {
-          await cc.advanceDelivery(firstAlloc.id);
-        }
       }
     } finally {
-      runningStepRef.current = false;
+      runningRef.current = false;
     }
   };
 
   useEffect(() => {
     if (!active || paused) return;
-    executeStep(stepIdx);
+    runStep(stepIdx);
     const timer = window.setTimeout(() => {
       if (stepIdx < DEMO_STEPS.length - 1) {
         setStepIdx((i) => i + 1);
       } else {
         setPaused(true);
       }
-    }, 3400);
+    }, 8500);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, paused, stepIdx]);
 
-  const handleStart = async () => {
-    await cc.resetSimulation();
+  const handleStart = () => {
     setStepIdx(0);
     setPaused(false);
     setActive(true);
@@ -92,37 +77,34 @@ export function GuidedDemoBar({ cc }) {
   const current = DEMO_STEPS[stepIdx];
 
   return (
-    <div className="demo-bar" aria-label="Guided Demonstration Mode">
+    <div className="demo-bar" aria-label="60-Second Guided Demo">
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <span className="pill cyan" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          <Presentation size={11} />
-          GUIDED DEMO (SIMULATED)
+        <span className="pill" style={{ background: '#2563EB', color: '#FFFFFF', border: 'none', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <Presentation size={12} />
+          60-SEC GUIDED DEMO (SIMULATED)
         </span>
         {active ? (
-          <span style={{ fontSize: 11.5, color: '#e6eff7' }}>
-            <strong className="mono" style={{ color: '#67E8F9', marginRight: 6 }}>
-              [{current.code}/{DEMO_STEPS.length}]
-            </strong>
+          <span style={{ fontSize: 12.5, color: '#F8FAFC' }}>
             <strong>{current.title}:</strong> {current.desc}
           </span>
         ) : (
-          <span style={{ fontSize: 11, color: '#9ab0c1' }}>
-            Run an automated 12-step walkthrough of prediction, threat response, explanation, and human approval.
+          <span style={{ fontSize: 12, color: '#CBD5E1' }}>
+            Watch the full story: Crisis → AI Plan → Approve → Road Blocked → AI Re-Plans → Comparison.
           </span>
         )}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
         {!active ? (
-          <button type="button" className="btn-cyan" style={{ padding: '5px 11px', fontSize: 10.5 }} onClick={handleStart}>
-            <Play size={12} /> Start Demo
+          <button type="button" className="btn-primary" style={{ padding: '7px 14px', fontSize: 12 }} onClick={handleStart}>
+            <Play size={13} /> Start 60s Demo
           </button>
         ) : (
           <>
             <button
               type="button"
-              className="btn-cyan"
-              style={{ padding: '5px 10px', fontSize: 10.5 }}
+              className="btn-primary"
+              style={{ padding: '6px 12px', fontSize: 12 }}
               onClick={() => setPaused((p) => !p)}
             >
               {paused ? <Play size={12} /> : <Pause size={12} />}
@@ -131,10 +113,10 @@ export function GuidedDemoBar({ cc }) {
             <button
               type="button"
               className="btn-outline"
-              style={{ padding: '5px 10px', fontSize: 10.5 }}
+              style={{ padding: '6px 12px', fontSize: 12 }}
               onClick={handleReset}
             >
-              <RotateCcw size={12} /> Reset Demo
+              <RotateCcw size={12} /> Reset
             </button>
           </>
         )}

@@ -1,18 +1,15 @@
-// Maps API_CONTRACT.md planar km coordinates { x, y } around the Central Relief Depot (0, 0)
-// to geographic [lat, lng] coordinates centered on San Francisco (37.7749° N, 122.4194° W)
-// to match the Framer tactical map HUD while preserving exact backend km distances.
+// Maps planar km coordinates { x, y } around the Central Relief Depot (0, 0)
+// to geographic [lat, lng] coordinates centered on Raigad District, Maharashtra, India (18.9894° N, 73.1175° E)
+// for clearly simulated village locations while preserving exact backend km distances.
 
 export const DEPOT_CENTER = {
-  lat: 37.7749,
-  lng: -122.4194,
+  lat: 18.9894,
+  lng: 73.1175,
 };
 
-// Approx km per degree at 37.77° latitude
 const KM_PER_DEG_LAT = 110.574;
 const KM_PER_DEG_LNG = 111.32 * Math.cos((DEPOT_CENTER.lat * Math.PI) / 180);
-
-// Scale slightly so all 8 sectors fit comfortably in the SF tactical bay viewport (~16km radius)
-const MAP_SCALE = 0.24;
+const MAP_SCALE = 0.65;
 
 export function kmToLatLng(coords) {
   if (!coords) return [DEPOT_CENTER.lat, DEPOT_CENTER.lng];
@@ -22,61 +19,42 @@ export function kmToLatLng(coords) {
 }
 
 export function kmRadiusToMeters(radiusKm) {
-  return Math.max(150, radiusKm * MAP_SCALE * 1000);
+  return Math.max(250, radiusKm * MAP_SCALE * 1000);
 }
 
-// Safe zones derived relative to the depot corridor (km coords mapped to SF area)
-export const SAFE_ZONES = [
-  {
-    id: 'SZ-A',
-    name: 'Safe Zone A',
-    subtitle: 'EVAC POINT · PRESIDIO',
-    center: { x: -4.5, y: 12.5 },
-    radius_km: 2.3,
-    capacity: 4500,
-    type: 'evacuation',
-  },
-  {
-    id: 'SZ-B',
-    name: 'Safe Zone B',
-    subtitle: 'FIELD HOSPITAL · BAYSIDE',
-    center: { x: 4.5, y: -11.0 },
-    radius_km: 2.1,
-    capacity: 3200,
-    type: 'field_hospital',
-  },
-];
+export const SAFE_ZONES = [];
 
-// Map backend status -> UI display label & tone
 export function getStatusMeta(status) {
   switch (status) {
     case 'critical':
-      return { label: 'Critical', short: 'CRITICAL', tone: 'critical', color: '#f47573' };
+      return { label: 'Urgent', short: 'URGENT', tone: 'critical', color: '#DC2626' };
     case 'elevated':
     case 'warning':
-      return { label: 'Warning', short: 'WARNING', tone: 'warning', color: '#e5b65e' };
+      return { label: 'Soon', short: 'SOON', tone: 'warning', color: '#EA580C' };
     case 'stable':
     case 'normal':
     default:
-      return { label: 'Normal', short: 'NORMAL', tone: 'normal', color: '#7cde98' };
+      return { label: 'Safe', short: 'SAFE', tone: 'normal', color: '#16A34A' };
   }
 }
 
 export function formatUtcTime(date = new Date()) {
-  const h = String(date.getUTCHours()).padStart(2, '0');
-  const m = String(date.getUTCMinutes()).padStart(2, '0');
-  const s = String(date.getUTCSeconds()).padStart(2, '0');
-  return `${h}:${m}:${s} UTC`;
+  const ist = new Date(date.getTime() + 5.5 * 3600 * 1000);
+  const h = String(ist.getUTCHours()).padStart(2, '0');
+  const m = String(ist.getUTCMinutes()).padStart(2, '0');
+  const s = String(ist.getUTCSeconds()).padStart(2, '0');
+  return `${h}:${m}:${s} IST`;
 }
 
 export function formatShortTime(isoString) {
   if (!isoString) return '—';
   const d = new Date(isoString);
   if (Number.isNaN(d.getTime())) return '—';
-  const h = String(d.getUTCHours()).padStart(2, '0');
-  const m = String(d.getUTCMinutes()).padStart(2, '0');
-  const s = String(d.getUTCSeconds()).padStart(2, '0');
-  return `${h}:${m}:${s}`;
+  const ist = new Date(d.getTime() + 5.5 * 3600 * 1000);
+  const h = String(ist.getUTCHours()).padStart(2, '0');
+  const m = String(ist.getUTCMinutes()).padStart(2, '0');
+  const s = String(ist.getUTCSeconds()).padStart(2, '0');
+  return `${h}:${m}:${s} IST`;
 }
 
 export function formatRelativeTime(isoString, nowMs = Date.now()) {

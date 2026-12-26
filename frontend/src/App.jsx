@@ -1,25 +1,17 @@
 import { useState } from 'react';
-import { RefreshCw, RotateCcw, X } from 'lucide-react';
-import { NAV_ITEMS } from './config/env';
+import { AlertTriangle, Clock, RotateCcw, Sparkles, X } from 'lucide-react';
 import { useCommandCenter } from './hooks/useCommandCenter';
 import { Sidebar } from './components/Sidebar';
 import { HeaderBar } from './components/HeaderBar';
 import { KpiCards } from './components/KpiCards';
 import { TacticalMap } from './components/TacticalMap';
-import { AiAllocationPanel } from './components/AiAllocationPanel';
-import { InventoryPanel } from './components/InventoryPanel';
-import { FleetPanel, ResourceDeliveryPanel } from './components/FleetDeliveryPanels';
-import { ThreatMonitoringPanel } from './components/ThreatMonitoringPanel';
-import { ScenarioSimulatorPanel } from './components/ScenarioSimulatorPanel';
-import { AnalyticsCharts } from './components/AnalyticsCharts';
-import { SectorIntelligencePanel } from './components/SectorIntelligencePanel';
+import { StepFlowBar } from './components/StepFlowBar';
+import { DeliveryPlanPage } from './components/DeliveryPlanPage';
+import { WhatIfPage } from './components/WhatIfPage';
 import { DecisionHistoryPanel } from './components/DecisionHistoryPanel';
-import { PreventionWindowCard, ResourceForecastPanel } from './components/ResourceForecastPanel';
-import { AutoResponseStepper } from './components/AutoResponseStepper';
 import { GuidedDemoBar } from './components/GuidedDemoBar';
 import { LandingPage } from './components/LandingPage';
 import { ProjectGuideModal } from './components/ProjectGuideModal';
-import { HelpDistributionPage } from './components/HelpDistributionPage';
 import {
   ConnectionModal,
   ModifyPlanModal,
@@ -30,32 +22,18 @@ export default function App() {
   const cc = useCommandCenter();
 
   const [view, setView] = useState('landing'); // 'landing' | 'command'
-  const [activeNav, setActiveNav] = useState('overview');
-  const [showAllPanels, setShowAllPanels] = useState(false);
-  const [showThreatOverlay, setShowThreatOverlay] = useState(true);
-  const [exclusionRadiusKm, setExclusionRadiusKm] = useState(1.0); // scale factor displayed as 2.0-10.0 km slider
-  const [radiusDisplayKm, setRadiusDisplayKm] = useState(6.5);
+  const [activeNav, setActiveNav] = useState('overview'); // 'overview' | 'plan' | 'whatif' | 'history'
 
   const [modifyOpen, setModifyOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [connOpen, setConnOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
-  const handleSelectNav = (item) => {
-    setActiveNav(item.id);
-    setShowAllPanels(false);
+  const handleSelectNav = (itemOrId) => {
+    const id = typeof itemOrId === 'string' ? itemOrId : itemOrId.id;
+    setActiveNav(id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  const handleRadiusChange = (valKm) => {
-    setRadiusDisplayKm(valKm);
-    setExclusionRadiusKm(Number((valKm / 6.5).toFixed(2)));
-  };
-
-  const activeNavMeta = NAV_ITEMS.find((n) => n.id === activeNav);
-  const criticalAlertCount = cc.alerts.filter((a) => a.severity === 'critical').length;
-  const imminentForecastCount = cc.predictions?.summary?.imminent_sectors?.length || 0;
-  const selectedSector = cc.sectors.find((s) => s.id === cc.selectedSectorId) || cc.sectors[0] || null;
 
   if (view === 'landing') {
     return (
@@ -79,17 +57,28 @@ export default function App() {
     );
   }
 
+  // Top 3 urgent villages + forecast warnings for Command Center
+  const urgentVillages = [...cc.sectors]
+    .sort((a, b) => {
+      const rank = { critical: 0, elevated: 1, stable: 2 };
+      return (rank[a.status] ?? 2) - (rank[b.status] ?? 2) || b.vulnerability - a.vulnerability;
+    })
+    .slice(0, 3);
+
+  const forecastWarnings = (cc.predictions?.predictions || [])
+    .filter((p) => p.earliest_hours_until_critical !== null && p.earliest_hours_until_critical <= 12)
+    .slice(0, 3);
+
   return (
     <div className="shell">
       <Sidebar
         activeNav={activeNav}
         onSelectNav={handleSelectNav}
-        criticalAlertCount={criticalAlertCount}
-        imminentForecastCount={imminentForecastCount}
         mode={cc.mode}
         wsStatus={cc.wsStatus}
+        error={cc.error}
         onOpenConnectionModal={() => setConnOpen(true)}
-        onOpenGuide={() => setGuideOpen(true)}
+        onGoLanding={() => setView('landing')}
       />
 
       <div className="content-wrap">
@@ -100,8 +89,6 @@ export default function App() {
           wsStatus={cc.wsStatus}
           error={cc.error}
           onOpenConnectionModal={() => setConnOpen(true)}
-          onGoLanding={() => setView('landing')}
-          onOpenGuide={() => setGuideOpen(true)}
         />
 
         {cc.toast && (
@@ -119,292 +106,200 @@ export default function App() {
         )}
 
         <main className="main" id="section-overview">
-          {/* Error Banner with Retry & Demo Fallback */}
+          {/* Server waking up / offline banner */}
           {cc.error && (
             <div className="error-banner" role="alert">
-              <span>{cc.error}</span>
+              <span>
+                <strong>Server is waking up or offline:</strong> {cc.error}
+              </span>
               <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                {cc.mode === 'live' && (
-                  <>
-                    <button type="button" className="btn-outline" onClick={cc.loadLiveData}>
-                      Retry
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-cyan"
-                      onClick={() => {
-                        cc.setMode('mock');
-                        cc.setError(null);
-                      }}
-                    >
-                      Use Demo Mode
-                    </button>
-                  </>
-                )}
+                <button type="button" className="btn-outline" onClick={cc.loadLiveData}>
+                  Retry Connection
+                </button>
                 <button
                   type="button"
-                  className="btn-outline"
-                  onClick={() => cc.setError(null)}
-                  style={{ padding: '4px 7px' }}
+                  className="btn-primary"
+                  onClick={() => {
+                    cc.setMode('mock');
+                    cc.setError(null);
+                  }}
                 >
-                  <X size={12} />
+                  Use Example Mode
                 </button>
               </div>
             </div>
           )}
 
-          {/* Intro Row */}
-          <div className="intro-row">
-            <div>
-              <div className="eyebrow">AAPADVYUH · DISASTER HELP PLANNER</div>
-              <h2>{activeNavMeta ? activeNavMeta.label : 'Home Overview'}</h2>
-              <div className="intro-sub">
-                AI helps rescue teams send the right supplies to the right people at the right time.
-              </div>
-            </div>
+          {/* Step Guide Bar: 1 See the crisis > 2 Make plan > 3 Check reasons > 4 Approve > 5 Track delivery */}
+          <StepFlowBar
+            currentPlan={cc.currentPlan}
+            activeNav={activeNav}
+            onNavigate={handleSelectNav}
+          />
 
-            <div className="intro-actions">
-              <button
-                type="button"
-                className="btn-outline mono"
-                onClick={() =>
-                  cc.showToast(
-                    `${criticalAlertCount} critical alerts · Monitoring ${cc.sectors.length} sectors under ${cc.threats.filter((t) => t.active).length} active threats`
-                  )
-                }
-              >
-                26 DEC 2026 · 24H
-              </button>
-              <button
-                type="button"
-                className={showAllPanels ? 'btn-primary' : 'btn-outline'}
-                onClick={() => setShowAllPanels((v) => !v)}
-                title="Toggle between focused workspace view and full all-panels view"
-              >
-                {showAllPanels ? 'Focused View' : 'Show All Panels'}
-              </button>
-              <button
-                type="button"
-                className="btn-outline"
-                disabled={cc.isBusy || cc.isLoading}
-                onClick={() => cc.refreshAllocation('manual_reallocation')}
-              >
-                <RefreshCw size={12} /> Re-run AI Plan
-              </button>
-              <button
-                type="button"
-                className="btn-outline"
-                disabled={cc.isBusy || cc.isLoading}
-                onClick={cc.resetSimulation}
-                title="Reset simulation to deterministic initial state"
-              >
-                <RotateCcw size={12} /> Reset
-              </button>
-            </div>
-          </div>
-
-          {/* Focus Banner (shown when navigating to a specific section) */}
-          {activeNav !== 'overview' && activeNavMeta && (
-            <div className="focus-banner">
-              <span className="focus-banner-text">
-                {activeNavMeta.label} · Operation Sentinel ·{' '}
-                {cc.mode === 'live' ? 'Live Backend' : 'Interactive Demo'}
-              </span>
-              <button
-                type="button"
-                className="btn-outline"
-                style={{ padding: '3px 9px', fontSize: 9.5 }}
-                onClick={() => handleSelectNav(NAV_ITEMS[0])}
-              >
-                Close
-              </button>
-            </div>
-          )}
-
-          {/* Loading Skeletons */}
           {cc.isLoading ? (
-            <>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="stats-grid">
                 {[1, 2, 3, 4].map((i) => (
                   <div key={i} className="skeleton" style={{ height: 92 }} />
                 ))}
               </div>
-              <div className="workspace-grid">
-                <div className="skeleton" style={{ height: 610 }} />
-                <div className="skeleton" style={{ height: 610 }} />
-              </div>
-            </>
+              <div className="skeleton" style={{ height: 390 }} />
+            </div>
           ) : (
             <>
-              {/* 4 Simple Summary Cards */}
-              {(showAllPanels || activeNav === 'overview') && (
-                <KpiCards
-                  sectors={cc.sectors}
+              {/* PAGE 1: COMMAND CENTER */}
+              {activeNav === 'overview' && (
+                <>
+                  <KpiCards sectors={cc.sectors} depot={cc.depot} mode={cc.mode} />
+
+                  <div className="workspace-grid" style={{ gridTemplateColumns: '1.45fr 1fr' }}>
+                    <TacticalMap
+                      sectors={cc.sectors}
+                      routes={cc.routes}
+                      threats={cc.threats}
+                      vehicles={cc.vehicles}
+                      currentPlan={cc.currentPlan}
+                      selectedSectorId={cc.selectedSectorId}
+                      onSelectSector={cc.setSelectedSectorId}
+                    />
+
+                    {/* Right Column: Top 3 Urgent Villages + Forecast Warnings + Large Make AI Plan Button */}
+                    <section className="panel" style={{ display: 'flex', flexDirection: 'column' }}>
+                      <div className="panel-head">
+                        <h3>Top 3 Urgent Villages</h3>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          style={{ padding: '4px 10px', fontSize: 11 }}
+                          disabled={cc.isBusy}
+                          onClick={cc.resetSimulation}
+                        >
+                          <RotateCcw size={12} /> Reset
+                        </button>
+                      </div>
+
+                      <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          {urgentVillages.map((v) => (
+                            <button
+                              key={v.id}
+                              type="button"
+                              onClick={() => cc.setSelectedSectorId(v.id)}
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                padding: '10px 12px',
+                                borderRadius: 8,
+                                border: `1px solid ${v.id === cc.selectedSectorId ? '#2563EB' : '#E2E8F0'}`,
+                                background: v.id === cc.selectedSectorId ? '#EFF6FF' : '#F8FAFC',
+                                cursor: 'pointer',
+                                textAlign: 'left',
+                              }}
+                            >
+                              <div>
+                                <div style={{ fontWeight: 700, fontSize: 13.5, color: '#0F172A' }}>{v.name}</div>
+                                <div style={{ fontSize: 11.5, color: '#475569' }}>
+                                  {v.population.toLocaleString()} people · Med {v.current_levels.medical}/{v.target_levels.medical} · Water {v.current_levels.water}/{v.target_levels.water}L
+                                </div>
+                              </div>
+                              <span className={`pill ${v.status === 'critical' ? 'critical' : v.status === 'elevated' ? 'warning' : 'normal'}`}>
+                                {v.status === 'critical' ? 'URGENT' : v.status === 'elevated' ? 'SOON' : 'SAFE'}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Forecast Warnings */}
+                        {forecastWarnings.length > 0 && (
+                          <div style={{ padding: 10, borderRadius: 8, background: '#FFF7ED', border: '1px solid #FED7AA' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color: '#9A3412', marginBottom: 4 }}>
+                              <Clock size={13} /> Running Out Soon (Estimated)
+                            </div>
+                            {forecastWarnings.map((fw) => (
+                              <div key={fw.sector_id} style={{ fontSize: 11.5, color: '#7C2D12', marginTop: 2 }}>
+                                <AlertTriangle size={11} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                                {fw.sector_name} runs out of {fw.earliest_critical_resource === 'power' ? 'electricity' : fw.earliest_critical_resource} in{' '}
+                                <strong>{fw.earliest_hours_until_critical} hours</strong>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                          <button
+                            type="button"
+                            className="btn-primary"
+                            style={{ width: '100%', padding: '14px 18px', fontSize: 15 }}
+                            disabled={cc.isBusy}
+                            onClick={async () => {
+                              await cc.refreshAllocation('command_center_button');
+                              setActiveNav('plan');
+                            }}
+                          >
+                            <Sparkles size={17} />
+                            {cc.isBusy ? 'Making AI Plan...' : 'Make AI Plan'}
+                          </button>
+
+                          {cc.currentPlan && (
+                            <button
+                              type="button"
+                              className="btn-outline"
+                              style={{ width: '100%', padding: '9px 14px' }}
+                              onClick={() => setActiveNav('plan')}
+                            >
+                              View Current Plan ({cc.currentPlan.allocations.length} deliveries)
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+
+                  <GuidedDemoBar cc={cc} onNavigate={handleSelectNav} />
+                </>
+              )}
+
+              {/* PAGE 2: DELIVERY PLAN */}
+              {activeNav === 'plan' && (
+                <DeliveryPlanPage
+                  currentPlan={cc.currentPlan}
+                  previousPlan={cc.previousPlan}
                   depot={cc.depot}
-                  mode={cc.mode}
+                  vehicles={cc.vehicles}
+                  routes={cc.routes}
+                  isBusy={cc.isBusy}
+                  onMakePlan={cc.refreshAllocation}
+                  onApprove={cc.approvePlan}
+                  onOpenModify={() => setModifyOpen(true)}
+                  onOpenReject={() => setRejectOpen(true)}
+                  onAdvanceDelivery={cc.advanceDelivery}
                 />
               )}
 
-              {/* Overview: Simple Map + Quick Action Summary */}
-              {(showAllPanels || ['overview', 'threats', 'simulator'].includes(activeNav)) && (
-                <div
-                  className="workspace-grid"
-                  style={
-                    !showAllPanels && ['threats', 'simulator'].includes(activeNav)
-                      ? { gridTemplateColumns: '1fr' }
-                      : undefined
-                  }
-                >
-                  <TacticalMap
-                    sectors={cc.sectors}
-                    routes={cc.routes}
-                    threats={cc.threats}
-                    vehicles={cc.vehicles}
-                    currentPlan={cc.currentPlan}
-                    selectedSectorId={cc.selectedSectorId}
-                    onSelectSector={cc.setSelectedSectorId}
-                    showThreatOverlay={showThreatOverlay}
-                    threatRadiusScale={exclusionRadiusKm}
-                  />
-
-                  {(showAllPanels || activeNav === 'overview') && (
-                    <AiAllocationPanel
-                      currentPlan={cc.currentPlan}
-                      previousPlan={cc.previousPlan}
-                      selectedSector={selectedSector}
-                      isBusy={cc.isBusy}
-                      onApprove={cc.approvePlan}
-                      onOpenModify={() => setModifyOpen(true)}
-                      onOpenReject={() => setRejectOpen(true)}
-                      onRegenerate={cc.refreshAllocation}
-                    />
-                  )}
-                </div>
+              {/* PAGE 3: WHAT-IF */}
+              {activeNav === 'whatif' && (
+                <WhatIfPage
+                  sectors={cc.sectors}
+                  routes={cc.routes}
+                  threats={cc.threats}
+                  vehicles={cc.vehicles}
+                  currentPlan={cc.currentPlan}
+                  selectedSectorId={cc.selectedSectorId}
+                  onSelectSector={cc.setSelectedSectorId}
+                  onRunSimulation={cc.runSimulation}
+                  onApplyThreatLive={async (payload) => {
+                    await cc.updateThreat(payload);
+                    setActiveNav('plan');
+                  }}
+                />
               )}
 
-              {/* Guided Demonstration Mode (in Overview) */}
-              {(showAllPanels || activeNav === 'overview') && <GuidedDemoBar cc={cc} />}
-
-              {/* Dedicated Page: Where Should We Send Help? */}
-              {(showAllPanels || activeNav === 'ai') && (
-                <>
-                  <HelpDistributionPage
-                    sectors={cc.sectors}
-                    currentPlan={cc.currentPlan}
-                    selectedSectorId={cc.selectedSectorId}
-                    onSelectSector={cc.setSelectedSectorId}
-                    isBusy={cc.isBusy}
-                    onAskAi={cc.refreshAllocation}
-                    onApprove={cc.approvePlan}
-                    onOpenModify={() => setModifyOpen(true)}
-                    onOpenReject={() => setRejectOpen(true)}
-                  />
-                  <AutoResponseStepper
-                    currentPlan={cc.currentPlan}
-                    threats={cc.threats}
-                    routes={cc.routes}
-                    alerts={cc.alerts}
-                    lastAutoResponse={cc.lastAutoResponse}
-                  />
-                </>
-              )}
-
-              {/* Dedicated Page: Will Supplies Run Out? (Resource Forecast) */}
-              {(showAllPanels || activeNav === 'forecast') && (
-                <>
-                  <PreventionWindowCard
-                    predictions={cc.predictions}
-                    horizonHours={cc.horizonHours}
-                    selectedSectorId={cc.selectedSectorId}
-                    onSelectSector={cc.setSelectedSectorId}
-                  />
-                  <ResourceForecastPanel
-                    predictions={cc.predictions}
-                    predictionsLoading={cc.predictionsLoading}
-                    horizonHours={cc.horizonHours}
-                    onChangeHorizon={cc.setHorizonHours}
-                    selectedSectorId={cc.selectedSectorId}
-                    onSelectSector={cc.setSelectedSectorId}
-                  />
-                </>
-              )}
-
-              {/* Dedicated Page: What Supplies Do We Have? */}
-              {(showAllPanels || activeNav === 'inventory') && (
-                <>
-                  <InventoryPanel depot={cc.depot} currentPlan={cc.currentPlan} />
-                  <AnalyticsCharts sectors={cc.sectors} currentPlan={cc.currentPlan} />
-                </>
-              )}
-
-              {/* Dedicated Page: Where Are Our Supplies? */}
-              {(showAllPanels || activeNav === 'fleet') && (
-                <div className="lower-grid">
-                  <ResourceDeliveryPanel
-                    currentPlan={cc.currentPlan}
-                    routes={cc.routes}
-                    onAdvanceDelivery={cc.advanceDelivery}
-                    isBusy={cc.isBusy}
-                  />
-                  <FleetPanel vehicles={cc.vehicles} routes={cc.routes} />
-                </div>
-              )}
-
-              {/* Threat Monitoring & What-If Simulator */}
-              {(showAllPanels || ['threats', 'simulator'].includes(activeNav)) && (
-                <div
-                  className="lower-grid"
-                  style={!showAllPanels ? { gridTemplateColumns: '1fr' } : undefined}
-                >
-                  {(showAllPanels || activeNav === 'threats') && (
-                    <ThreatMonitoringPanel
-                      threats={cc.threats}
-                      routes={cc.routes}
-                      alerts={cc.alerts}
-                      showThreatOverlay={showThreatOverlay}
-                      onToggleThreatOverlay={() => setShowThreatOverlay((v) => !v)}
-                      exclusionRadiusKm={radiusDisplayKm}
-                      onChangeExclusionRadius={handleRadiusChange}
-                      onUpdateThreat={cc.updateThreat}
-                      isBusy={cc.isBusy}
-                    />
-                  )}
-
-                  {(showAllPanels || activeNav === 'simulator') && (
-                    <ScenarioSimulatorPanel
-                      threats={cc.threats}
-                      sectors={cc.sectors}
-                      onRunSimulation={cc.runSimulation}
-                    />
-                  )}
-                </div>
-              )}
-
-              {/* Past Decisions & Event Replay */}
-              {(showAllPanels || activeNav === 'history') && (
-                <DecisionHistoryPanel history={cc.history} alerts={cc.alerts} />
-              )}
+              {/* PAGE 4: HISTORY */}
+              {activeNav === 'history' && <DecisionHistoryPanel history={cc.history} />}
             </>
           )}
-
-          <footer className="app-footer">
-            <span>
-              <span
-                className={`dot ${cc.error ? 'red' : cc.mode === 'live' && cc.wsStatus === 'connected' ? 'green' : 'amber'}`}
-                style={{ width: 6, height: 6, marginRight: 6 }}
-              />
-              {cc.error
-                ? 'BACKEND DISCONNECTED'
-                : cc.mode === 'live'
-                  ? `LIVE API · WS ${cc.wsStatus.toUpperCase()}`
-                  : 'SIMULATED DEMO MODE'}{' '}
-              | DECISION-SUPPORT PLATFORM ONLY
-            </span>
-            <span>
-              {cc.mode === 'live' ? 'CONNECTED TO FASTAPI' : 'SIMULATED OPERATIONAL DATA'} |
-              AAPADVYUH COMMAND PROTOCOL / v2.5
-            </span>
-          </footer>
         </main>
       </div>
 
@@ -439,15 +334,12 @@ export default function App() {
           cc.setWsUrl(wsUrl);
           cc.setMode(mode);
           cc.showToast(
-            mode === 'live' ? `Switching to Live Backend (${apiBaseUrl})` : 'Switched to Demo Simulation mode'
+            mode === 'live' ? `Switched to Live Server (${apiBaseUrl})` : 'Switched to Example Mode'
           );
         }}
       />
 
-      <ProjectGuideModal
-        open={guideOpen}
-        onClose={() => setGuideOpen(false)}
-      />
+      <ProjectGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
     </div>
   );
 }

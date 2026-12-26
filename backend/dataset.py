@@ -23,16 +23,16 @@ def create_initial_dataset(seed: int = 42) -> dict:
     _ = rng.random()
 
     depot = DepotStock(
-        name="Central Relief Depot",
+        name="Panvel Central Relief Depot (Simulated)",
         coordinates=Coordinates(x=0.0, y=0.0),
-        available=ResourceLevels(medical=120, water=2400, power=450),
-        initial=ResourceLevels(medical=120, water=2400, power=450),
+        available=ResourceLevels(medical=115, water=2200, power=410),
+        initial=ResourceLevels(medical=115, water=2200, power=410),
     )
 
     sectors = [
         Sector(
             id="S01",
-            name="Northgate Medical District",
+            name="Village 1 - Alibaug Coastal",
             population=14500,
             coordinates=Coordinates(x=4.0, y=10.0),
             distance_km=11.2,
@@ -44,7 +44,7 @@ def create_initial_dataset(seed: int = 42) -> dict:
         ),
         Sector(
             id="S02",
-            name="Harborview Lowlands",
+            name="Village 2 - Roha Lowlands",
             population=18200,
             coordinates=Coordinates(x=14.0, y=3.0),
             distance_km=14.8,
@@ -56,7 +56,7 @@ def create_initial_dataset(seed: int = 42) -> dict:
         ),
         Sector(
             id="S03",
-            name="Eastbridge Residential",
+            name="Village 3 - Pen Riverbank",
             population=9800,
             coordinates=Coordinates(x=12.0, y=-6.0),
             distance_km=13.5,
@@ -68,7 +68,7 @@ def create_initial_dataset(seed: int = 42) -> dict:
         ),
         Sector(
             id="S04",
-            name="Old Town Clinic & Shelter",
+            name="Village 4 - Mahad Old Town",
             population=16000,
             coordinates=Coordinates(x=-6.0, y=8.0),
             distance_km=10.4,
@@ -80,7 +80,7 @@ def create_initial_dataset(seed: int = 42) -> dict:
         ),
         Sector(
             id="S05",
-            name="Riverbend Industrial",
+            name="Village 5 - Nagothane Bridge",
             population=7200,
             coordinates=Coordinates(x=-15.0, y=-4.0),
             distance_km=15.6,
@@ -92,7 +92,7 @@ def create_initial_dataset(seed: int = 42) -> dict:
         ),
         Sector(
             id="S06",
-            name="Southcrest Highlands",
+            name="Village 6 - Murud Highlands",
             population=11400,
             coordinates=Coordinates(x=-3.0, y=-14.0),
             distance_km=14.4,
@@ -104,7 +104,7 @@ def create_initial_dataset(seed: int = 42) -> dict:
         ),
         Sector(
             id="S07",
-            name="Westfield Transit Hub",
+            name="Village 7 - Mangaon Hub",
             population=12800,
             coordinates=Coordinates(x=-11.0, y=11.0),
             distance_km=16.0,
@@ -116,7 +116,7 @@ def create_initial_dataset(seed: int = 42) -> dict:
         ),
         Sector(
             id="S08",
-            name="Greenvalley Suburb",
+            name="Village 8 - Pali Suburb",
             population=6500,
             coordinates=Coordinates(x=7.0, y=-11.0),
             distance_km=13.1,
