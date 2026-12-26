@@ -8,14 +8,21 @@ const originWs = isBrowser
   ? `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws`
   : 'ws://localhost:8000/ws';
 
+const isVercelStaticHost =
+  isBrowser &&
+  window.location.hostname.endsWith('.vercel.app') &&
+  !import.meta.env.VITE_API_BASE_URL;
+
 export const ENV = {
   API_BASE_URL: (
     isLocalDev
       ? import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
-      : originApi
+      : import.meta.env.VITE_API_BASE_URL || originApi
   ).replace(/\/$/, ''),
   WS_URL: isLocalDev ? import.meta.env.VITE_WS_URL || 'ws://localhost:8000/ws' : originWs,
-  USE_MOCK_DEFAULT: String(import.meta.env.VITE_USE_MOCK ?? 'true').toLowerCase() !== 'false',
+  USE_MOCK_DEFAULT:
+    isVercelStaticHost ||
+    String(import.meta.env.VITE_USE_MOCK ?? 'true').toLowerCase() !== 'false',
 };
 
 export const RESOURCE_UNITS = {
