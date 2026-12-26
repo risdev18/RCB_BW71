@@ -59,69 +59,86 @@ export function LandingPage({ onLaunchCommandCenter, onRunExample, depot }) {
   const topAlloc = exampleResult?.after?.allocations?.slice(0, 3) || [];
 
   return (
-    <div style={{ minHeight: '100vh', background: '#EAE8DD', color: '#0D2618', fontFamily: 'var(--font-sans)' }}>
-      {/* 1. Creamish Top Navbar */}
-      <header style={{ position: 'sticky', top: 0, zIndex: 40, background: 'rgba(234, 232, 221, 0.96)', backdropFilter: 'blur(8px)', borderBottom: '1px solid #D5D2C3' }}>
+    <div style={{ minHeight: '100vh', background: '#F8F3E6', color: '#20251F', fontFamily: 'var(--font-sans)' }}>
+      {/* 1. Warm Cream Navbar */}
+      <header style={{ position: 'sticky', top: 0, zIndex: 40, background: 'rgba(248, 243, 230, 0.96)', backdropFilter: 'blur(8px)', borderBottom: '1px solid #E3DAC7' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '12px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <CrisisCoreLogo darkBg={false} size={36} />
 
-          <nav style={{ display: 'flex', alignItems: 'center', gap: 24, fontSize: 13.5, fontWeight: 600, color: '#0D2618' }}>
-            <a href="#top" style={{ color: '#0D2618', textDecoration: 'none', borderBottom: '2px solid #26B864', paddingBottom: 3 }}>Overview</a>
-            <a href="#how-it-works" style={{ color: '#43574A', textDecoration: 'none' }}>How It Works</a>
-            <a href="#interactive-sim" style={{ color: '#43574A', textDecoration: 'none' }}>Simulation</a>
-            <a href="#why-matters" style={{ color: '#43574A', textDecoration: 'none' }}>About</a>
+          <nav style={{ display: 'flex', alignItems: 'center', gap: 26, fontSize: 13.5, fontWeight: 600, color: '#073F2B' }}>
+            <a href="#top" style={{ color: '#073F2B', textDecoration: 'none', borderBottom: '2px solid #075B38', paddingBottom: 3 }}>Overview</a>
+            <a href="#how-it-works" style={{ color: '#62665D', textDecoration: 'none' }}>How It Works</a>
+            <a href="#interactive-sim" style={{ color: '#62665D', textDecoration: 'none' }}>Simulation</a>
+            <a href="#why-matters" style={{ color: '#62665D', textDecoration: 'none' }}>About</a>
           </nav>
 
           <button
             type="button"
             onClick={handleStartRescue}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 999, background: '#F3F1E8', border: '1px solid #BEB9A6', color: '#0D2618', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 999, background: '#F3EBDD', border: '1px solid #E3DAC7', color: '#073F2B', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
           >
-            <span style={{ width: 8, height: 8, borderRadius: 999, background: '#26B864' }} />
+            <span style={{ width: 8, height: 8, borderRadius: 999, background: '#16834F' }} />
             Live
           </button>
         </div>
       </header>
 
       {/* 2. Hero Section */}
-      <section id="top" style={{ maxWidth: 1200, margin: '0 auto', padding: '44px 24px 36px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 36, alignItems: 'center' }}>
-        <div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(34px, 4.4vw, 52px)', lineHeight: 1.05, fontWeight: 800, color: '#0D2618', marginBottom: 16 }}>
-            WHEN DISASTER STRIKES, <span style={{ color: '#26B864' }}>EVERY RESOURCE</span> MATTERS.
+      <section id="top" style={{ maxWidth: 1200, margin: '0 auto', padding: '40px 24px 32px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 36, alignItems: 'center' }}>
+        <div className="panel" style={{ background: 'transparent', border: 'none', boxShadow: 'none', padding: 0 }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(34px, 4.3vw, 50px)', lineHeight: 1.05, fontWeight: 700, color: '#073F2B', marginBottom: 16 }}>
+            WHEN DISASTER<br />
+            STRIKES,<br />
+            <span style={{ color: '#16834F' }}>EVERY RESOURCE</span><br />
+            MATTERS.
           </h1>
-          <p style={{ fontSize: 15.5, color: '#43574A', lineHeight: 1.6, maxWidth: 500, marginBottom: 24 }}>
+          <p style={{ fontSize: 15.5, color: '#20251F', lineHeight: 1.6, maxWidth: 490, marginBottom: 24 }}>
             An AI-powered crisis management system that intelligently distributes limited medical supplies, water and electricity across isolated survivor zones.
           </p>
 
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 24 }}>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 26 }}>
             <button
               type="button"
               onClick={handleStartRescue}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 22px', borderRadius: 8, background: '#133422', color: '#F3F1E8', border: 'none', fontWeight: 700, fontSize: 13.5, cursor: 'pointer' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 24px', borderRadius: 999, background: '#075B38', color: '#F8F3E6', border: 'none', fontWeight: 700, fontSize: 13.5, cursor: 'pointer', boxShadow: '0 6px 18px rgba(7,91,56,0.24)' }}
             >
-              <Play size={14} fill="#F3F1E8" /> LAUNCH SIMULATION <ArrowRight size={15} />
+              <Play size={14} fill="#F8F3E6" /> LAUNCH SIMULATION <ArrowRight size={15} />
             </button>
             <a
               href="#how-it-works"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 20px', borderRadius: 8, background: '#F3F1E8', color: '#0D2618', border: '1px solid #BEB9A6', fontWeight: 600, fontSize: 13.5, textDecoration: 'none' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 22px', borderRadius: 999, background: '#F3EBDD', color: '#073F2B', border: '1px solid #075B38', fontWeight: 600, fontSize: 13.5, textDecoration: 'none' }}
             >
               Explore How It Works <ArrowDown size={14} />
             </a>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
+          {/* Exactly 3 Resource Cards */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 14 }}>
             {[
-              { icon: HeartPulse, color: '#1E9B52', title: 'Medical', sub: 'Supply Allocation' },
-              { icon: Droplets, color: '#1E9B52', title: 'Water', sub: 'Supply Allocation' },
-              { icon: Zap, color: '#D97706', title: 'Power', sub: 'Supply Allocation' },
-            ].map((c) => {
+              { icon: HeartPulse, color: '#075B38', title: 'Medical', sub: 'Supply Allocation' },
+              { icon: Droplets, color: '#075B38', title: 'Water', sub: 'Supply Allocation' },
+              { icon: Zap, color: '#E6B638', title: 'Power', sub: 'Supply Allocation' },
+            ].map((c, idx) => {
               const Icon = c.icon;
               return (
-                <div key={c.title} style={{ background: '#F3F1E8', border: '1px solid #D5D2C3', borderRadius: 10, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <Icon size={20} color={c.color} />
+                <div
+                  key={c.title}
+                  className="stat-card"
+                  style={{
+                    background: '#F3EBDD',
+                    border: '1px solid #E3DAC7',
+                    borderRadius: 18,
+                    padding: '14px 16px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    animationDelay: `${idx * 0.08}s`,
+                  }}
+                >
+                  <Icon size={26} color={c.color} strokeWidth={2.2} style={{ flexShrink: 0 }} />
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 13, color: '#0D2618' }}>{c.title}</div>
-                    <div style={{ fontSize: 11, color: '#43574A' }}>{c.sub}</div>
+                    <div style={{ fontWeight: 700, fontSize: 13.5, color: '#073F2B' }}>{c.title}</div>
+                    <div style={{ fontSize: 11, color: '#62665D' }}>{c.sub}</div>
                   </div>
                 </div>
               );
@@ -129,8 +146,8 @@ export function LandingPage({ onLaunchCommandCenter, onRunExample, depot }) {
           </div>
         </div>
 
-        {/* Photographic Rescue Hero Panel blended into #EAE8DD */}
-        <div style={{ position: 'relative', borderRadius: '180px 20px 20px 20px', overflow: 'hidden', height: 360, border: '1px solid #D5D2C3', boxShadow: '0 18px 40px rgba(13,38,24,0.14)' }}>
+        {/* Photographic Rescue Hero Panel blended into #F8F3E6 */}
+        <div style={{ position: 'relative', borderRadius: '180px 20px 20px 20px', overflow: 'hidden', height: 370, border: '1px solid #E3DAC7', boxShadow: '0 18px 40px rgba(7,63,43,0.14)' }}>
           <img
             src={heroRescue}
             alt="Rescue responder and helicopter"
@@ -140,28 +157,31 @@ export function LandingPage({ onLaunchCommandCenter, onRunExample, depot }) {
             style={{
               position: 'absolute',
               inset: 0,
-              background: 'linear-gradient(90deg, rgba(234,232,221,0.55) 0%, rgba(234,232,221,0.08) 38%, transparent 100%)',
+              background: 'linear-gradient(90deg, rgba(248,243,230,0.58) 0%, rgba(248,243,230,0.08) 38%, transparent 100%)',
               pointerEvents: 'none',
             }}
           />
         </div>
       </section>
 
-      {/* 3. Problem Statement */}
+      {/* 3. Disaster Introduction Section */}
       <section style={{ maxWidth: 1200, margin: '0 auto', padding: '18px 24px 36px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 28, alignItems: 'center' }}>
-        <div style={{ borderRadius: 14, overflow: 'hidden', border: '1px solid #D5D2C3', height: 190, boxShadow: '0 8px 24px rgba(13,38,24,0.08)' }}>
+        <div style={{ borderRadius: 18, overflow: 'hidden', border: '1px solid #E3DAC7', height: 195, boxShadow: '0 8px 24px rgba(7,63,43,0.08)' }}>
           <img
             src={problemRescue}
             alt="Rescue team walking through disaster zone"
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
         </div>
-        <div>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, marginBottom: 8 }}>
+        <div style={{ background: '#F3EBDD', border: '1px solid #E3DAC7', borderRadius: 18, padding: '20px 24px' }}>
+          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 700, color: '#073F2B', marginBottom: 10 }}>
             ONE DISASTER. MULTIPLE SURVIVOR ZONES. LIMITED RESOURCES.
           </h2>
-          <p style={{ fontSize: 14, color: '#43574A', margin: 0, lineHeight: 1.55 }}>
-            Imagine a disaster has isolated three survivor zones. Each zone needs water, medicine and electricity, but the available supplies are limited. Our AI helps determine where each resource should go first.
+          <p style={{ fontSize: 14, color: '#20251F', margin: '0 0 10px', lineHeight: 1.55 }}>
+            Imagine a disaster has isolated three survivor zones. Each zone needs food, water, medicine and electricity, but the available supplies are limited.
+          </p>
+          <p style={{ fontSize: 14, color: '#20251F', margin: 0, lineHeight: 1.55, fontWeight: 600 }}>
+            Our AI helps determine where each resource should go first.
           </p>
         </div>
       </section>

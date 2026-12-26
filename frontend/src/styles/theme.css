@@ -5,29 +5,29 @@
    ========================================================================== */
 
 :root {
-  --bg-ivory: #EAE8DD;
-  --bg-ivory-soft: #E0DDD0;
-  --bg-white: #F3F1E8;
-  --bg-graphite: #0D2618;
-  --bg-graphite-elevated: #183E29;
-  --border-warm: #D5D2C3;
-  --border-strong: #BEB9A6;
-  --border-dark: #27573C;
+  --bg-ivory: #F8F3E6;
+  --bg-ivory-soft: #EFE6D5;
+  --bg-white: #F3EBDD;
+  --bg-graphite: #073F2B;
+  --bg-graphite-elevated: #0B5238;
+  --border-warm: #E3DAC7;
+  --border-strong: #D0C5AE;
+  --border-dark: #156245;
 
-  --text-primary: #091B11;
-  --text-secondary: #223B2D;
-  --text-muted: #43574A;
-  --text-on-dark: #F3F1E8;
+  --text-primary: #20251F;
+  --text-secondary: #62665D;
+  --text-muted: #767A70;
+  --text-on-dark: #F8F3E6;
 
-  --signal-orange: #26B864;
-  --signal-orange-hover: #1E9B52;
-  --signal-orange-soft: rgba(38, 184, 100, 0.15);
-  --sage: #34D378;
-  --sage-soft: rgba(52, 211, 120, 0.16);
-  --amber: #D97706;
-  --amber-soft: rgba(217, 119, 6, 0.14);
-  --critical: #DC2626;
-  --critical-soft: rgba(220, 38, 38, 0.12);
+  --signal-orange: #075B38;
+  --signal-orange-hover: #05442A;
+  --signal-orange-soft: rgba(22, 131, 79, 0.14);
+  --sage: #16834F;
+  --sage-soft: rgba(22, 131, 79, 0.15);
+  --amber: #E6B638;
+  --amber-soft: rgba(230, 182, 56, 0.16);
+  --critical: #C94C4C;
+  --critical-soft: rgba(201, 76, 76, 0.13);
 
   --font-display: 'Chakra Petch', 'Archivo Black', 'Plus Jakarta Sans', sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1609,45 +1609,45 @@ body {
 }
 
 
-/* === Creamish (#EAE8DD / #F3F1E8) & Deep Pine (#0D2618) Theme Overrides === */
+/* === Warm Cream (#F8F3E6 / #F3EBDD) & Forest Green (#075B38 / #073F2B) Theme Overrides === */
 .panel-head {
-  background: #EAE8DD !important;
-  border-bottom-color: #D5D2C3 !important;
+  background: #EFE6D5 !important;
+  border-bottom-color: #E3DAC7 !important;
 }
 .panel-head h3, .topbar-left h1, .stat-number, .rec-sector, .sd-title, .sd-metric-val {
-  color: #0D2618 !important;
+  color: #073F2B !important;
 }
 .topbar {
-  background: rgba(234, 232, 221, 0.96) !important;
-  border-bottom-color: #D5D2C3 !important;
+  background: rgba(248, 243, 230, 0.96) !important;
+  border-bottom-color: #E3DAC7 !important;
 }
 .status-chip {
-  background: #F3F1E8 !important;
-  border-color: #D5D2C3 !important;
-  color: #0D2618 !important;
+  background: #F3EBDD !important;
+  border-color: #E3DAC7 !important;
+  color: #20251F !important;
 }
 .sector-detail-bar {
-  background: #EAE8DD !important;
-  border-top-color: #D5D2C3 !important;
+  background: #EFE6D5 !important;
+  border-top-color: #E3DAC7 !important;
 }
 .sector-table th {
-  background: #EAE8DD !important;
-  color: #43574A !important;
+  background: #EFE6D5 !important;
+  color: #62665D !important;
 }
 .sector-table td {
-  color: #0D2618 !important;
+  color: #20251F !important;
 }
 .sector-table tr:hover td {
-  background: #E5E2D4 !important;
+  background: #EFE6D5 !important;
 }
 .btn-outline {
-  background: #F3F1E8 !important;
-  color: #0D2618 !important;
-  border-color: #BEB9A6 !important;
+  background: #F3EBDD !important;
+  color: #073F2B !important;
+  border-color: #075B38 !important;
 }
 .btn-outline:hover:not(:disabled) {
-  background: #E5E2D4 !important;
-  border-color: #26B864 !important;
+  background: #EFE6D5 !important;
+  border-color: #16834F !important;
 }
 .btn-primary:hover:not(:disabled), .btn-outline:hover:not(:disabled) {
   transform: translateY(-1px) scale(1.015);
